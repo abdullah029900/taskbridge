@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // The sandbox preview gateway forwards a different Host header.
+  // Allow dev-server assets when the app is served behind a proxy.
   allowedDevOrigins: ["*"],
   env: {
     // Set by Amplify Gen 3 during cloud builds (non-secret values only).

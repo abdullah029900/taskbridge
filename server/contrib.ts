@@ -50,7 +50,11 @@ export interface MemberTaskMetrics {
 
 function ts(value: string | null): number | null {
   if (!value) return null;
-  const t = Date.parse(value);
+  // Date-only values mean "by the end of that day" — consistent with the
+  // UI's dueState helper, so a task completed at 10:00 on its due date is
+  // on time, not late.
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T23:59:59.999Z` : value;
+  const t = Date.parse(normalized);
   return Number.isNaN(t) ? null : t;
 }
 

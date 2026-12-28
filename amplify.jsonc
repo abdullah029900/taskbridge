@@ -1,0 +1,45 @@
+{
+  // TaskBridge — AWS Amplify Gen 3 app configuration.
+  //
+  // Gen 3 (launched at re:Invent, Nov 2026) is a NEW platform: managed
+  // PostgreSQL + Better Auth + PostgREST Data API + hosting, driven by the
+  // `aws amplifygen3` CLI. There is no `amplify/backend` TypeScript resource
+  // definition in Gen 3 (that was Gen 2 / ampx); the database is managed via
+  // SQL migrations in ./migrations and this file configures the backend.
+  //
+  // Local development runs on SQLite (see server/db + docs/architecture.md);
+  // the same relational model deploys to Amplify's managed PostgreSQL.
+  //
+  // CLI workflow (see docs/deployment.md for the full runbook):
+  //   aws amplifygen3 local init --app taskbridge --type fullstack
+  //   aws amplifygen3 create
+  //   aws amplifygen3 deploy
+  "version": "1.0",
+  "backend": {
+    "auth": {
+      "appName": "TaskBridge",
+      // Replace with your real preview/production origins after the first deploy:
+      // "https://preview-<hash>--taskbridge.amplify.app", "https://taskbridge.amplify.app"
+      "trustedOrigins": ["http://localhost:3000"],
+      "emailAndPassword": {
+        "enabled": true
+        // Email verification is handled by Better Auth's managed flow.
+        // In local dev, TaskBridge surfaces verification links in-app instead.
+      }
+    }
+  },
+  "build": {
+    "command": "npm run build",
+    "nodeVersion": "24"
+  },
+  "environments": {
+    "preview": {
+      "variables": {
+        // Non-secret, injected by Amplify during the build.
+        // AMPLIFY_BACKEND_URL and AMPLIFY_BACKEND_PUBLISHABLE_KEY are set
+        // automatically by the platform.
+      }
+    },
+    "production": {}
+  }
+}
