@@ -192,6 +192,8 @@ export const CONTRIBUTION_METHODOLOGY = {
 export const SESSION_COOKIE = "tb_session";
 export const SESSION_TTL_DAYS = 30;
 export const TOKEN_TTL_MINUTES = 60;
+/** Cookie holding the user's preferred active workspace id (set client-side). */
+export const WORKSPACE_COOKIE = "tb_ws";
 export const AVATAR_COLORS = [
   "#4f46e5", "#0891b2", "#059669", "#d97706", "#dc2626",
   "#7c3aed", "#db2777", "#2563eb", "#65a30d", "#ea580c",
