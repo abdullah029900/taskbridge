@@ -22,3 +22,6 @@ coverage/
 .DS_Store
 *.log
 AGENTS.md
+
+# internal build-orchestration doc — never commit
+docs/AGENTS-CONTRACT.md
