@@ -1,0 +1,43 @@
+import { cn } from "@/lib/utils";
+import type { ButtonHTMLAttributes } from "react";
+
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "subtle";
+export type ButtonSize = "sm" | "md" | "icon";
+
+const variantClasses: Record<ButtonVariant, string> = {
+  primary: "bg-brand-600 text-white hover:bg-brand-700 shadow-sm",
+  secondary:
+    "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shadow-sm",
+  ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+  danger: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
+  subtle: "bg-brand-50 text-brand-700 hover:bg-brand-100",
+};
+
+const sizeClasses: Record<ButtonSize, string> = {
+  sm: "h-8 px-3 text-xs gap-1.5",
+  md: "h-9.5 px-4 text-sm gap-2",
+  icon: "h-9 w-9 justify-center",
+};
+
+export function buttonStyles(
+  variant: ButtonVariant = "primary",
+  size: ButtonSize = "md",
+  className?: string
+) {
+  return cn(
+    "inline-flex items-center rounded-lg font-medium transition-colors",
+    "disabled:opacity-50 disabled:pointer-events-none select-none",
+    variantClasses[variant],
+    sizeClasses[size],
+    className
+  );
+}
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+}
+
+export function Button({ variant, size, className, type = "button", ...props }: ButtonProps) {
+  return <button type={type} className={buttonStyles(variant, size, className)} {...props} />;
+}
