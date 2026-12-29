@@ -2,12 +2,21 @@
 
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Calendar, MessageSquare, Paperclip } from "lucide-react";
+import { GripVertical, MessageSquare, Paperclip } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import type { BadgeTone } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
-import { TASK_PRIORITY_CLASS, TASK_PRIORITY_LABEL } from "@/lib/constants";
-import { cn, DUE_STATE_CLASS, dueState, fmtDate } from "@/lib/utils";
-import type { TaskWithPeople } from "@/types";
+import { TASK_PRIORITY_LABEL } from "@/lib/constants";
+import { cn, dueState, fmtDate } from "@/lib/utils";
+import type { TaskPriority, TaskWithPeople } from "@/types";
+
+/** Priority chip tones: High/Urgent = danger, Medium = warning, Low = neutral. */
+const TASK_PRIORITY_TONE: Record<TaskPriority, BadgeTone> = {
+  LOW: "neutral",
+  MEDIUM: "warning",
+  HIGH: "danger",
+  URGENT: "danger",
+};
 
 /**
  * Draggable kanban card (HTML5 drag-and-drop). Sets the task id on
@@ -64,74 +73,77 @@ export function TaskCard({
         draggable ? " Drag to change status." : ""
       }`}
       className={cn(
-        "group/card cursor-pointer rounded-xl border border-slate-200 bg-white p-3 shadow-[var(--shadow-card)] transition-shadow hover:shadow-md focus-visible:outline-none",
-        draggable ? "hover:border-brand-300" : "cursor-default",
+        "group/card cursor-pointer rounded-lg border border-border-subtle bg-surface p-3.5 shadow-[var(--shadow-card)] transition-colors duration-150 focus-visible:outline-none",
+        draggable ? "hover:border-primary" : "cursor-default",
         dragging && "kanban-card-dragging"
       )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <Badge className={TASK_PRIORITY_CLASS[task.priority]}>
-          {TASK_PRIORITY_LABEL[task.priority]}
-        </Badge>
+      <div className="flex items-center justify-between gap-2">
+        <span
+          className="font-mono text-xs text-slate-400"
+          title={task.id}
+          aria-label={`Task id ${task.id}`}
+        >
+          #{task.id.slice(0, 8)}
+        </span>
         {draggable && (
-          <span
+          <GripVertical
             aria-hidden
-            className="text-slate-300 opacity-0 transition-opacity group-hover/card:opacity-100"
-          >
-            <svg viewBox="0 0 16 16" className="h-4 w-4 fill-current">
-              <circle cx="5" cy="3" r="1.4" />
-              <circle cx="11" cy="3" r="1.4" />
-              <circle cx="5" cy="8" r="1.4" />
-              <circle cx="11" cy="8" r="1.4" />
-              <circle cx="5" cy="13" r="1.4" />
-              <circle cx="11" cy="13" r="1.4" />
-            </svg>
-          </span>
+            className="h-4 w-4 shrink-0 text-slate-300 opacity-0 transition-opacity group-hover/card:opacity-100"
+          />
         )}
       </div>
 
-      <h4 className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 text-slate-900">
+      <h4 className="mt-1.5 line-clamp-2 text-sm font-medium leading-5 text-slate-900">
         {task.title}
       </h4>
 
-      <p className="mt-1 truncate text-[11px] text-slate-400">{task.project_name}</p>
+      {task.description && (
+        <p className="mt-1 line-clamp-2 text-[13px] leading-[18px] text-secondary">
+          {task.description}
+        </p>
+      )}
 
-      <div className="mt-3 flex items-end justify-between gap-2">
-        <div className="min-w-0">
-          <p
-            className={cn(
-              "flex items-center gap-1 text-[11px]",
-              DUE_STATE_CLASS[due]
-            )}
-          >
-            <Calendar className="h-3 w-3 shrink-0" aria-hidden />
-            {task.due_date ? fmtDate(task.due_date) : "No due date"}
-          </p>
-          {(task.comment_count > 0 || task.attachment_count > 0) && (
-            <p className="mt-1.5 flex items-center gap-2.5 text-[11px] text-slate-400">
-              {task.comment_count > 0 && (
-                <span className="inline-flex items-center gap-0.5">
-                  <MessageSquare className="h-3 w-3" aria-hidden />
-                  {task.comment_count}
-                </span>
-              )}
-              {task.attachment_count > 0 && (
-                <span className="inline-flex items-center gap-0.5">
-                  <Paperclip className="h-3 w-3" aria-hidden />
-                  {task.attachment_count}
-                </span>
-              )}
-            </p>
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+        <Badge tone="neutral">{task.project_name}</Badge>
+        <Badge tone={TASK_PRIORITY_TONE[task.priority]}>
+          {TASK_PRIORITY_LABEL[task.priority]}
+        </Badge>
+      </div>
+
+      <div className="mt-3 flex items-center gap-3 text-xs text-slate-400">
+        {task.comment_count > 0 && (
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <MessageSquare className="h-3.5 w-3.5" aria-hidden />
+            {task.comment_count}
+          </span>
+        )}
+        {task.attachment_count > 0 && (
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <Paperclip className="h-3.5 w-3.5" aria-hidden />
+            {task.attachment_count}
+          </span>
+        )}
+        <span
+          className={cn(
+            "ml-auto text-[12px] tabular-nums",
+            due === "overdue" && "font-medium text-error"
           )}
-        </div>
+        >
+          {task.due_date ? fmtDate(task.due_date) : "No due date"}
+        </span>
         {task.assignee_name ? (
           <Avatar
             name={task.assignee_name}
             color={task.assignee_color ?? "#4f46e5"}
-            size="sm"
+            size="xs"
           />
         ) : (
-          <span className="inline-flex h-6.5 w-6.5 items-center justify-center rounded-full border border-dashed border-slate-300 text-[9px] font-medium text-slate-400">
+          <span
+            aria-hidden
+            title="Unassigned"
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-dashed border-surface-container-high text-[8px] font-medium text-slate-400"
+          >
             ?
           </span>
         )}

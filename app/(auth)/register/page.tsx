@@ -14,7 +14,11 @@ export default async function RegisterPage() {
   return (
     <Card>
       <CardHeader
-        title="Create your account"
+        title={
+          <span className="block text-[22px] font-semibold tracking-[-0.015em] text-slate-900">
+            Create your account
+          </span>
+        }
         subtitle="Set up your workspace and invite your team in minutes."
       />
       <CardBody>

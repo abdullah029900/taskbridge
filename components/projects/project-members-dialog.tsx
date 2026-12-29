@@ -112,15 +112,15 @@ export function ProjectMembersDialog({
     >
       <div className="space-y-5">
         <section aria-label="Current members">
-          <h4 className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">
+          <h4 className="mb-2 text-[13px] font-medium text-secondary">
             Current members ({members.length})
           </h4>
           {members.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-400">
+            <p className="rounded-lg border border-dashed border-border-subtle px-3 py-4 text-center text-xs text-slate-400">
               No members yet.
             </p>
           ) : (
-            <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+            <ul className="divide-y divide-border-subtle rounded-lg border border-border-subtle">
               {members.map((m) => (
                 <li key={m.user_id} className="flex items-center gap-3 px-3 py-2.5">
                   <Avatar name={m.name} color={m.avatar_color} size="sm" />
@@ -130,13 +130,7 @@ export function ProjectMembersDialog({
                       {m.ws_role ? ROLE_LABEL[m.ws_role] : "Workspace member"}
                     </p>
                   </div>
-                  <Badge
-                    className={
-                      m.project_role === "MANAGER"
-                        ? "bg-brand-50 text-brand-700 border-brand-200"
-                        : "bg-slate-100 text-slate-600 border-slate-200"
-                    }
-                  >
+                  <Badge tone={m.project_role === "MANAGER" ? "warning" : "neutral"}>
                     {m.project_role === "MANAGER" ? "Project Manager" : "Member"}
                   </Badge>
                   <button
@@ -145,9 +139,10 @@ export function ProjectMembersDialog({
                     disabled={pending && busyId === m.user_id}
                     title={`Remove ${m.name} from this project`}
                     aria-label={`Remove ${m.name} from this project`}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                    className="inline-flex h-8 items-center justify-center rounded-md px-2.5 text-[13px] font-medium text-secondary transition-colors hover:bg-error-container hover:text-error disabled:opacity-50"
                   >
                     <UserMinus className="h-4 w-4" />
+                    Remove
                   </button>
                 </li>
               ))}
@@ -156,11 +151,11 @@ export function ProjectMembersDialog({
         </section>
 
         <section aria-label="Add members">
-          <h4 className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">
+          <h4 className="mb-2 text-[13px] font-medium text-secondary">
             Add workspace members
           </h4>
           {candidates.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-400">
+            <p className="rounded-lg border border-dashed border-border-subtle px-3 py-4 text-center text-xs text-slate-400">
               Every workspace member is already on this project.
             </p>
           ) : (
@@ -175,7 +170,7 @@ export function ProjectMembersDialog({
                         "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 transition-colors",
                         checked
                           ? "border-brand-300 bg-brand-50"
-                          : "border-slate-200 hover:bg-slate-50"
+                          : "border-border-subtle hover:bg-canvas"
                       )}
                     >
                       <input

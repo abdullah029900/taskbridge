@@ -7,13 +7,13 @@ import {
   listWorkspacesWithRole,
 } from "@/lib/workspace";
 import { WorkspaceProvider } from "@/components/layout/workspace-context";
-import { Sidebar } from "@/components/layout/sidebar";
-import { Topbar } from "@/components/layout/topbar";
+import { AppShell } from "@/components/layout/app-shell";
 
 /**
- * Authenticated app shell: fixed sidebar (desktop), sticky topbar with
- * workspace switcher / notifications / user menu, and the main content area.
- * Workspace + role are provided to client components through context.
+ * Authenticated app shell: collapsible fixed sidebar (desktop), sticky topbar
+ * with workspace breadcrumb / task search / notifications / account menu, and
+ * the 1440px content container. Workspace + role are provided to client
+ * components through context.
  */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -42,15 +42,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         unreadCount,
       }}
     >
-      <div className="min-h-screen bg-canvas">
-        <Sidebar />
-        <div className="lg:pl-[260px]">
-          <Topbar />
-          <main>
-            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</div>
-          </main>
-        </div>
-      </div>
+      <AppShell>{children}</AppShell>
     </WorkspaceProvider>
   );
 }

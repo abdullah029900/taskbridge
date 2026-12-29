@@ -21,9 +21,11 @@ import { cn } from "@/lib/utils";
 export function ProfileForm({
   initialName,
   initialColor,
+  email,
 }: {
   initialName: string;
   initialColor: string;
+  email?: string;
 }) {
   const [pending, startTransition] = useTransition();
   const [name, setName] = useState(initialName);
@@ -52,9 +54,11 @@ export function ProfileForm({
     <form onSubmit={submit} className="space-y-5" noValidate>
       <div className="flex items-center gap-3">
         <Avatar name={name || "?"} color={avatarColor} size="lg" />
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-semibold text-slate-900">{name || "Your name"}</p>
-          <p className="text-xs text-slate-400">This is how teammates will see you.</p>
+          <p className="truncate text-[13px] text-secondary">
+            {email || "This is how teammates will see you."}
+          </p>
         </div>
       </div>
 
@@ -78,9 +82,9 @@ export function ProfileForm({
               aria-label={`Use color ${color}`}
               onClick={() => setAvatarColor(color)}
               className={cn(
-                "h-8 w-8 rounded-full transition-all",
+                "h-8 w-8 rounded-full transition-all duration-150",
                 avatarColor === color
-                  ? "ring-2 ring-slate-900 ring-offset-2"
+                  ? "ring-2 ring-primary ring-offset-2"
                   : "hover:scale-110"
               )}
               style={{ backgroundColor: color }}
@@ -91,7 +95,7 @@ export function ProfileForm({
 
       <div className="flex justify-end">
         <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Save profile"}
+          {pending ? "Saving…" : "Save changes"}
         </Button>
       </div>
     </form>
@@ -117,7 +121,7 @@ export function VerificationCard({ email }: { email: string }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-secondary">
         Verification confirms that you control <span className="font-medium text-slate-700">{email}</span>.
         Invitations and password resets depend on a verified address.
       </p>

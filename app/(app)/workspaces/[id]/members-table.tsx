@@ -3,14 +3,14 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { UserMinus } from "lucide-react";
+import { MoreHorizontal, UserMinus } from "lucide-react";
 import { changeMemberRoleAction, removeMemberAction } from "@/app/(app)/workspaces/actions";
 import { AvatarWithName } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/input";
+import { Dropdown, DropdownItem, DropdownSeparator } from "@/components/ui/dropdown";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { RoleBadge } from "@/components/layout/role-badge";
+import { RoleToneBadge } from "@/app/(app)/workspaces/workspace-dialogs";
 import { fmtDate } from "@/lib/utils";
 import type { WorkspaceRole } from "@/types";
 
@@ -26,10 +26,17 @@ export interface MemberRow {
 
 const ROLE_OPTIONS: WorkspaceRole[] = ["MANAGER", "MEMBER", "VIEWER"];
 
+const ROLE_OPTION_LABEL: Record<WorkspaceRole, string> = {
+  OWNER: "owner",
+  MANAGER: "manager",
+  MEMBER: "member",
+  VIEWER: "viewer",
+};
+
 /**
  * Workspace members table. Role editing is OWNER-only (the workspace owner's
  * membership is fixed); removal is available to OWNER/MANAGER under the
- * permission rules enforced server-side.
+ * permission rules enforced server-side. Actions live in a kebab menu per row.
  */
 export function MembersTable({
   members,
@@ -69,6 +76,10 @@ export function MembersTable({
     return true;
   }
 
+  function hasActions(member: MemberRow): boolean {
+    return (canEditRoles && member.user_id !== ownerId) || mayRemove(member);
+  }
+
   return (
     <>
       <Table>
@@ -94,36 +105,61 @@ export function MembersTable({
                   />
                 </TD>
                 <TD>
-                  {canEditRoles && !isOwner ? (
-                    <Select
-                      aria-label={`Role for ${member.name}`}
-                      className="h-8 w-[150px] text-xs"
-                      value={member.role}
-                      disabled={pending}
-                      onChange={(e) => changeRole(member, e.target.value as WorkspaceRole)}
-                    >
-                      {ROLE_OPTIONS.map((role) => (
-                        <option key={role} value={role}>
-                          {role}
-                        </option>
-                      ))}
-                    </Select>
-                  ) : (
-                    <RoleBadge role={member.role} />
-                  )}
+                  <RoleToneBadge role={member.role} />
                 </TD>
-                <TD className="text-slate-500">{fmtDate(member.created_at)}</TD>
+                <TD className="tabular-nums text-secondary">{fmtDate(member.created_at)}</TD>
                 <TD className="text-right">
-                  {mayRemove(member) ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-red-600 hover:bg-red-50 hover:text-red-700"
-                      onClick={() => setRemoving(member)}
-                    >
-                      <UserMinus className="h-3.5 w-3.5" aria-hidden />
-                      Remove
-                    </Button>
+                  {hasActions(member) ? (
+                    <div className="flex justify-end">
+                      <Dropdown
+                        trigger={() => (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Actions for ${member.name}`}
+                          >
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        )}
+                      >
+                        {(close) => (
+                          <>
+                            {canEditRoles && !isOwner && (
+                              <>
+                                {ROLE_OPTIONS.map((role) => (
+                                  <DropdownItem
+                                    key={role}
+                                    disabled={pending || role === member.role}
+                                    onClick={() => {
+                                      close();
+                                      changeRole(member, role);
+                                    }}
+                                  >
+                                    Set as {ROLE_OPTION_LABEL[role]}
+                                  </DropdownItem>
+                                ))}
+                              </>
+                            )}
+                            {mayRemove(member) && (
+                              <>
+                                {canEditRoles && !isOwner && <DropdownSeparator />}
+                                <DropdownItem
+                                  danger
+                                  disabled={pending}
+                                  onClick={() => {
+                                    close();
+                                    setRemoving(member);
+                                  }}
+                                >
+                                  <UserMinus className="h-3.5 w-3.5" aria-hidden />
+                                  Remove member
+                                </DropdownItem>
+                              </>
+                            )}
+                          </>
+                        )}
+                      </Dropdown>
+                    </div>
                   ) : (
                     <span className="text-xs text-slate-300">—</span>
                   )}

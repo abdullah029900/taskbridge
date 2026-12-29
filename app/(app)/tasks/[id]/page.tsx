@@ -1,15 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  Calendar,
-  Clock,
-  FolderKanban,
-} from "lucide-react";
 import { getDb } from "@/server/db";
 import { requireUser } from "@/server/session";
 import { can, canModifyTask, requireTask, HttpError } from "@/server/authz";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import type { BadgeTone } from "@/components/ui/badge";
 import { AvatarWithName } from "@/components/ui/avatar";
 import { TaskDetailActions } from "@/components/tasks/task-detail-actions";
 import { CommentList } from "@/components/tasks/comment-list";
@@ -21,17 +17,33 @@ import { ActivityFeed } from "@/components/projects/activity-feed";
 import type { ActivityFeedEntry } from "@/components/projects/activity-feed";
 import { listWorkspaceMemberOptions } from "../../projects/_queries";
 import {
-  TASK_PRIORITY_CLASS,
   TASK_PRIORITY_LABEL,
-  TASK_STATUS_CLASS,
   TASK_STATUS_LABEL,
 } from "@/lib/constants";
-import { cn, DUE_STATE_CLASS, dueState, fmtDate, fmtHours } from "@/lib/utils";
+import { cn, dueState, fmtDate, fmtHours } from "@/lib/utils";
+import type { TaskPriority, TaskStatus } from "@/types";
+
+/** Container-chip tones for the task status badge (Stitch spec). */
+const TASK_STATUS_TONE: Record<TaskStatus, BadgeTone> = {
+  BACKLOG: "neutral",
+  TODO: "neutral",
+  IN_PROGRESS: "info",
+  IN_REVIEW: "warning",
+  COMPLETED: "success",
+};
+
+/** Priority chip tones: High/Urgent = danger, Medium = warning, Low = neutral. */
+const TASK_PRIORITY_TONE: Record<TaskPriority, BadgeTone> = {
+  LOW: "neutral",
+  MEDIUM: "warning",
+  HIGH: "danger",
+  URGENT: "danger",
+};
 
 /**
- * Task detail: header with status/priority + quick actions, description,
- * comments (server-rendered list + client composer), attachments and the
- * task's activity trail.
+ * Task detail: header with id chip, status/priority + quick actions, meta
+ * grid, description, comments (server-rendered list + client composer),
+ * attachments and the task's activity trail.
  */
 export default async function TaskDetailPage({
   params,
@@ -111,16 +123,17 @@ export default async function TaskDetailPage({
   const canDeleteAttachment = can(role, "attachment.delete");
 
   const due = dueState(task.due_date);
+  const hasHours = task.estimated_hours !== null || task.actual_hours !== null;
 
   return (
     <div>
       <nav
-        className="mb-4 flex items-center gap-1.5 text-sm"
+        className="mb-4 flex items-center gap-1.5 text-[13px]"
         aria-label="Breadcrumb"
       >
         <Link
           href="/tasks"
-          className="inline-flex items-center gap-1 text-slate-500 transition-colors hover:text-slate-900"
+          className="inline-flex items-center gap-1 text-secondary transition-colors hover:text-slate-900"
         >
           Tasks
         </Link>
@@ -133,22 +146,29 @@ export default async function TaskDetailPage({
       <Card className="mb-6 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-              {task.title}
-            </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <Badge className={TASK_STATUS_CLASS[task.status]}>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span
+                className="rounded-md bg-secondary-container px-2 py-0.5 font-mono text-xs text-secondary"
+                title={task.id}
+                aria-label={`Task id ${task.id}`}
+              >
+                #{task.id.slice(0, 8)}
+              </span>
+              <Badge tone={TASK_STATUS_TONE[task.status]} dot>
                 {TASK_STATUS_LABEL[task.status]}
               </Badge>
-              <Badge className={TASK_PRIORITY_CLASS[task.priority]}>
+              <Badge tone={TASK_PRIORITY_TONE[task.priority]}>
                 {TASK_PRIORITY_LABEL[task.priority]} priority
               </Badge>
               {task.completed_at && (
-                <span className="text-xs text-emerald-600">
+                <span className="text-[13px] font-medium text-success">
                   Completed {fmtDate(task.completed_at)}
                 </span>
               )}
             </div>
+            <h1 className="mt-2.5 text-[22px] font-bold tracking-[-0.015em] text-slate-900">
+              {task.title}
+            </h1>
           </div>
           {(mod.allowed || canDelete) && (
             <TaskDetailActions
@@ -162,95 +182,59 @@ export default async function TaskDetailPage({
           )}
         </div>
 
-        <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border-subtle pt-4 text-[13px] sm:grid-cols-4">
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
-              Project
-            </dt>
-            <dd className="mt-1">
-              <Link
-                href={`/projects/${project.id}`}
-                className="inline-flex items-center gap-1.5 text-sm text-slate-700 transition-colors hover:text-brand-700"
-              >
-                <FolderKanban className="h-3.5 w-3.5 text-slate-400" aria-hidden />
-                {project.name}
-              </Link>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
-              Assignee
-            </dt>
-            <dd className="mt-1">
+            <dt className="text-xs text-slate-400">Assignee</dt>
+            <dd className="mt-1.5">
               {people.assignee_name ? (
                 <AvatarWithName
                   name={people.assignee_name}
                   color={people.assignee_color ?? undefined}
                 />
               ) : (
-                <span className="text-sm text-slate-400">Unassigned</span>
+                <span className="text-[13px] text-slate-400">Unassigned</span>
               )}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
-              Created by
-            </dt>
-            <dd className="mt-1">
-              <AvatarWithName
-                name={people.creator_name}
-                color={people.creator_color}
-                sub={fmtDate(task.created_at)}
-              />
+            <dt className="text-xs text-slate-400">Project</dt>
+            <dd className="mt-1.5">
+              <Link
+                href={`/projects/${project.id}`}
+                className="inline-flex items-center rounded-md bg-secondary-container px-2 py-0.5 font-medium text-on-secondary-container transition-colors hover:bg-surface-container-high"
+              >
+                {project.name}
+              </Link>
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
-              Due date
-            </dt>
-            <dd className="mt-1">
+            <dt className="text-xs text-slate-400">Due date</dt>
+            <dd className="mt-1.5">
               <span
                 className={cn(
-                  "inline-flex items-center gap-1.5 text-sm",
-                  DUE_STATE_CLASS[due]
+                  "tabular-nums",
+                  due === "overdue"
+                    ? "font-medium text-error"
+                    : due === "today" || due === "soon"
+                      ? "font-medium text-warning"
+                      : "text-slate-700"
                 )}
               >
-                <Calendar className="h-3.5 w-3.5" aria-hidden />
                 {task.due_date ? fmtDate(task.due_date) : "No due date"}
-                {due === "overdue" && "(overdue)"}
-                {due === "today" && "(today)"}
+                {due === "overdue" && " · overdue"}
+                {due === "today" && " · today"}
               </span>
             </dd>
           </div>
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
-              Estimated / actual hours
-            </dt>
-            <dd className="mt-1">
-              <span className="inline-flex items-center gap-1.5 text-sm text-slate-700">
-                <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden />
-                {fmtHours(task.estimated_hours)} / {fmtHours(task.actual_hours)}
-              </span>
-            </dd>
-          </div>
-          {task.start_date && (
+          {hasHours && (
             <div>
-              <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                Start date
-              </dt>
-              <dd className="mt-1 text-sm text-slate-700">
-                {fmtDate(task.start_date)}
+              <dt className="text-xs text-slate-400">Hours</dt>
+              <dd className="mt-1.5 tabular-nums text-slate-700">
+                Est. {fmtHours(task.estimated_hours)} · Actual{" "}
+                {fmtHours(task.actual_hours)}
               </dd>
             </div>
           )}
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
-              Last updated
-            </dt>
-            <dd className="mt-1 text-sm text-slate-700">
-              {fmtDate(task.updated_at)}
-            </dd>
-          </div>
         </dl>
       </Card>
 
@@ -260,12 +244,23 @@ export default async function TaskDetailPage({
             <CardHeader title="Description" />
             <CardBody>
               {task.description ? (
-                <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">
+                <p className="whitespace-pre-wrap break-words text-sm leading-6 text-secondary">
                   {task.description}
                 </p>
               ) : (
                 <p className="text-sm text-slate-400">No description provided.</p>
               )}
+              <p className="mt-4 border-t border-border-subtle pt-3 text-xs text-slate-400">
+                Created by{" "}
+                <span className="font-medium text-secondary">
+                  {people.creator_name}
+                </span>{" "}
+                · {fmtDate(task.created_at)}
+                {task.start_date && (
+                  <> · Start {fmtDate(task.start_date)}</>
+                )}
+                {" · "}Last updated {fmtDate(task.updated_at)}
+              </p>
             </CardBody>
           </Card>
 

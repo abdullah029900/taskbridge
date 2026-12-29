@@ -18,7 +18,11 @@ export default async function ResetPasswordPage({
     return (
       <Card>
         <CardHeader
-          title="Invalid reset link"
+          title={
+            <span className="block text-[22px] font-semibold tracking-[-0.015em] text-slate-900">
+              Invalid reset link
+            </span>
+          }
           subtitle="This link is missing its token. Request a fresh reset link to continue."
         />
         <CardBody>
@@ -36,7 +40,11 @@ export default async function ResetPasswordPage({
   return (
     <Card>
       <CardHeader
-        title="Set a new password"
+        title={
+          <span className="block text-[22px] font-semibold tracking-[-0.015em] text-slate-900">
+            Set a new password
+          </span>
+        }
         subtitle="Choose a new password for your account. All active sessions will be signed out."
       />
       <CardBody>

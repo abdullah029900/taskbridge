@@ -91,11 +91,11 @@ export function ActivityFeed({
 }) {
   if (entries.length === 0) {
     return (
-      <p className="px-5 py-6 text-center text-xs text-slate-400">{emptyLabel}</p>
+      <p className="px-5 py-6 text-center text-[13px] text-slate-400">{emptyLabel}</p>
     );
   }
   return (
-    <ul className={compact ? "divide-y divide-slate-100" : "divide-y divide-slate-100"}>
+    <ul className="divide-y divide-border-subtle">
       {entries.map((e) => {
         const meta = parseMetadata(e.metadata);
         const phrase = PHRASES[e.action];
@@ -112,19 +112,19 @@ export function ActivityFeed({
                 aria-hidden
                 className={
                   compact
-                    ? "flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-[9px] font-semibold text-slate-400"
-                    : "flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-[10px] font-semibold text-slate-400"
+                    ? "flex h-5 w-5 items-center justify-center rounded-full bg-secondary-container text-[9px] font-semibold text-slate-400"
+                    : "flex h-6.5 w-6.5 items-center justify-center rounded-full bg-secondary-container text-[10px] font-semibold text-slate-400"
                 }
               >
                 SYS
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className={compact ? "text-xs leading-5 text-slate-600" : "text-sm leading-6 text-slate-600"}>
+              <p className="text-[13px] leading-5 text-secondary">
                 <span className="font-medium text-slate-900">{actor}</span>{" "}
                 {sentence}
               </p>
-              <p className={compact ? "text-[10px] text-slate-400" : "mt-0.5 text-xs text-slate-400"}>
+              <p className="mt-0.5 text-[12px] text-slate-400">
                 {relativeTime(e.created_at)}
               </p>
             </div>

@@ -62,7 +62,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p className="text-sm text-slate-600">{description}</p>
+      <p className="text-sm text-secondary">{description}</p>
     </Dialog>
   );
 }

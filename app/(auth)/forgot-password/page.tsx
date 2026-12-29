@@ -8,7 +8,11 @@ export default function ForgotPasswordPage() {
   return (
     <Card>
       <CardHeader
-        title="Forgot your password"
+        title={
+          <span className="block text-[22px] font-semibold tracking-[-0.015em] text-slate-900">
+            Forgot your password
+          </span>
+        }
         subtitle="Enter your account email and we will send you a reset link."
       />
       <CardBody>

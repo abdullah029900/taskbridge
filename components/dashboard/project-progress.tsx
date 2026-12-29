@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { ProgressBar } from "@/components/shared/stat-card";
-import { PROJECT_STATUS_CLASS, PROJECT_STATUS_LABEL } from "@/lib/constants";
-import { fmtDate } from "@/lib/utils";
 import type { ProjectProgressItem } from "@/lib/dashboard";
 
 /**
  * Recently updated projects with completion ratio bars. Each row deep-links
- * to the project filter on the projects page.
+ * to the project filter on the projects page. Bar tone encodes project
+ * status: completed = green, on hold = amber, everything else = brand indigo.
  */
 export function ProjectProgress({ projects }: { projects: ProjectProgressItem[] }) {
   return (
@@ -19,7 +17,7 @@ export function ProjectProgress({ projects }: { projects: ProjectProgressItem[] 
         actions={
           <Link
             href="/projects"
-            className="text-xs font-medium text-brand-600 hover:text-brand-700"
+            className="text-[13px] font-medium text-primary hover:text-brand-700"
           >
             View all
           </Link>
@@ -36,34 +34,27 @@ export function ProjectProgress({ projects }: { projects: ProjectProgressItem[] 
               <li key={project.id}>
                 <Link href={`/projects?project=${project.id}`} className="group block">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="min-w-0 truncate text-sm font-medium text-slate-800 group-hover:text-brand-600">
+                    <span className="min-w-0 truncate text-sm font-medium text-slate-900 group-hover:text-primary">
                       {project.name}
                     </span>
-                    <Badge className={PROJECT_STATUS_CLASS[project.status]}>
-                      {PROJECT_STATUS_LABEL[project.status]}
-                    </Badge>
+                    <span className="shrink-0 text-[13px] tabular-nums text-secondary">
+                      {project.progressPct}%
+                    </span>
                   </div>
                   <ProgressBar
                     value={project.progressPct}
-                    tone={project.progressPct === 100 ? "success" : "brand"}
-                    className="mt-2.5"
+                    tone={
+                      project.status === "COMPLETED"
+                        ? "success"
+                        : project.status === "ON_HOLD"
+                          ? "warning"
+                          : "brand"
+                    }
+                    className="mt-2"
                   />
-                  <div className="mt-1.5 flex items-center justify-between gap-3 text-xs text-slate-400">
-                    <span>
-                      {project.completed}/{project.total} tasks
-                      {project.progressPct > 0 && (
-                        <span className="ml-1.5 text-slate-300" aria-hidden>
-                          ·
-                        </span>
-                      )}
-                      {project.progressPct > 0 && (
-                        <span className="ml-1.5">{project.progressPct}%</span>
-                      )}
-                    </span>
-                    <span className="whitespace-nowrap">
-                      {project.endDate ? `Due ${fmtDate(project.endDate)}` : "No due date"}
-                    </span>
-                  </div>
+                  <p className="mt-1.5 text-[12px] tabular-nums text-slate-400">
+                    {project.completed} of {project.total} tasks completed
+                  </p>
                 </Link>
               </li>
             ))}

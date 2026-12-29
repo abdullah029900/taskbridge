@@ -7,8 +7,8 @@ export type ButtonSize = "sm" | "md" | "icon";
 const variantClasses: Record<ButtonVariant, string> = {
   primary: "bg-primary text-white hover:bg-brand-700 shadow-sm",
   secondary:
-    "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shadow-sm",
-  ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+    "bg-surface text-slate-700 border border-border-subtle hover:bg-canvas shadow-sm",
+  ghost: "text-secondary hover:bg-surface-container hover:text-slate-900",
   danger: "bg-error text-white hover:bg-red-700 shadow-sm",
   subtle: "bg-primary-container text-on-primary-container hover:bg-brand-100",
 };

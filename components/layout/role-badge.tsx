@@ -4,10 +4,10 @@ import { ROLE_LABEL } from "@/lib/constants";
 import type { WorkspaceRole } from "@/types";
 
 const ROLE_BADGE_CLASS: Record<WorkspaceRole, string> = {
-  OWNER: "bg-brand-50 text-brand-700 border-brand-200",
-  MANAGER: "bg-violet-50 text-violet-700 border-violet-200",
-  MEMBER: "bg-slate-100 text-slate-600 border-slate-200",
-  VIEWER: "bg-slate-50 text-slate-500 border-slate-200",
+  OWNER: "bg-primary-container text-on-primary-container",
+  MANAGER: "bg-info-container text-on-info-container",
+  MEMBER: "bg-secondary-container text-on-secondary-container",
+  VIEWER: "bg-surface-container text-secondary",
 };
 
 export function RoleBadge({

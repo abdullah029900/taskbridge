@@ -27,7 +27,7 @@ export function Tabs<T extends string>({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1",
+        "inline-flex items-center gap-1 rounded-lg border border-border-subtle bg-canvas p-1",
         className
       )}
       role="tablist"
@@ -42,8 +42,8 @@ export function Tabs<T extends string>({
           className={cn(
             "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors duration-150",
             value === item.value
-              ? "border border-slate-200 bg-white text-slate-900 shadow-sm"
-              : "text-slate-500 hover:text-slate-900"
+              ? "border border-border-subtle bg-surface text-slate-900 shadow-sm"
+              : "text-secondary hover:text-slate-900"
           )}
         >
           {item.icon}
@@ -52,7 +52,7 @@ export function Tabs<T extends string>({
             <span
               className={cn(
                 "rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
-                value === item.value ? "bg-slate-100 text-slate-600" : "bg-slate-100 text-slate-500"
+                value === item.value ? "bg-surface-container text-secondary" : "bg-surface-container text-secondary"
               )}
             >
               {item.count}
@@ -81,7 +81,7 @@ export function UnderlineTabs<T extends string>({
 }) {
   return (
     <div
-      className={cn("flex items-center gap-6 border-b border-slate-200", className)}
+      className={cn("flex items-center gap-6 border-b border-border-subtle", className)}
       role="tablist"
     >
       {items.map((item) => {
@@ -95,7 +95,7 @@ export function UnderlineTabs<T extends string>({
             onClick={() => onChange(item.value)}
             className={cn(
               "relative -mb-px inline-flex items-center gap-1.5 pb-2.5 text-sm font-medium transition-colors duration-150",
-              active ? "text-primary" : "text-slate-500 hover:text-slate-900"
+              active ? "text-primary" : "text-secondary hover:text-slate-900"
             )}
           >
             {item.icon}

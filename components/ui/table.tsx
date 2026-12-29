@@ -11,7 +11,7 @@ export function Table({ className, children }: { className?: string; children: R
 export function THead({ children }: { children: React.ReactNode }) {
   return (
     <thead>
-      <tr className="border-b border-slate-200 bg-slate-50/70 text-left">
+      <tr className="border-b border-border-subtle bg-canvas/70 text-left">
         {children}
       </tr>
     </thead>
@@ -22,7 +22,7 @@ export function TH({ className, children }: { className?: string; children?: Rea
   return (
     <th
       className={cn(
-        "px-4 py-2.5 text-[13px] font-medium text-slate-500",
+        "px-4 py-2.5 text-[13px] font-medium text-secondary",
         className
       )}
     >
@@ -32,7 +32,7 @@ export function TH({ className, children }: { className?: string; children?: Rea
 }
 
 export function TBody({ children }: { children: React.ReactNode }) {
-  return <tbody className="divide-y divide-slate-100">{children}</tbody>;
+  return <tbody className="divide-y divide-border-subtle">{children}</tbody>;
 }
 
 export function TR({
@@ -47,7 +47,7 @@ export function TR({
   return (
     <tr
       onClick={onClick}
-      className={cn("transition-colors hover:bg-slate-50/80", onClick && "cursor-pointer", className)}
+      className={cn("transition-colors hover:bg-canvas/80", onClick && "cursor-pointer", className)}
     >
       {children}
     </tr>

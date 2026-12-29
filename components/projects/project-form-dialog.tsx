@@ -73,7 +73,7 @@ function MemberCheckboxList({
               "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 transition-colors",
               checked
                 ? "border-brand-300 bg-brand-50"
-                : "border-slate-200 hover:bg-slate-50"
+                : "border-border-subtle hover:bg-canvas"
             )}
           >
             <input
@@ -209,7 +209,7 @@ export function ProjectFormDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={isEdit ? "Edit project" : "New project"}
+      title={isEdit ? "Edit project" : "Create project"}
       description={
         isEdit
           ? "Update the project details. Membership is managed on the project page."
@@ -302,9 +302,9 @@ export function ProjectFormDialog({
         </div>
 
         {!isEdit && (
-          <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+          <div className="space-y-4 rounded-xl border border-border-subtle bg-canvas/60 p-4">
             <div>
-              <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-500">
+              <p className="mb-1.5 text-[13px] font-medium text-secondary">
                 Project managers
               </p>
               <p className="mb-2 text-xs text-slate-400">
@@ -318,7 +318,7 @@ export function ProjectFormDialog({
               />
             </div>
             <div>
-              <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-slate-500">
+              <p className="mb-1.5 text-[13px] font-medium text-secondary">
                 Members
               </p>
               <MemberCheckboxList

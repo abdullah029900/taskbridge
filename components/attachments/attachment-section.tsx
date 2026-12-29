@@ -103,7 +103,7 @@ export function AttachmentSection({
         <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           <Paperclip className="h-4 w-4 text-slate-400" />
           Attachments
-          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+          <span className="rounded bg-surface-container px-1.5 py-0.5 text-[10px] font-semibold text-secondary">
             {initial.length}
           </span>
         </h3>
@@ -132,19 +132,19 @@ export function AttachmentSection({
       </div>
 
       {initial.length === 0 ? (
-        <p className="mt-3 rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-400">
+        <p className="mt-3 rounded-lg border border-dashed border-border-subtle px-3 py-4 text-center text-xs text-slate-400">
           {canUpload
             ? "No attachments yet — upload project documents or completed work."
             : "No attachments."}
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200">
+        <ul className="mt-3 divide-y divide-border-subtle rounded-lg border border-border-subtle">
           {initial.map((a) => {
             const Icon = mimeIcon(a.mime_type);
             return (
               <li key={a.id} className="flex items-center gap-3 px-3 py-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100">
-                  <Icon className="h-4 w-4 text-slate-500" />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-container">
+                  <Icon className="h-4 w-4 text-secondary" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-slate-800">{a.file_name}</p>
@@ -154,7 +154,7 @@ export function AttachmentSection({
                 </div>
                 <a
                   href={`/api/attachments/${a.id}`}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-surface-container hover:text-slate-700"
                   title={`Download ${a.file_name}`}
                   aria-label={`Download ${a.file_name}`}
                 >
@@ -165,7 +165,7 @@ export function AttachmentSection({
                     type="button"
                     onClick={() => void remove(a.id)}
                     disabled={deletingId === a.id}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-error-container hover:text-error disabled:opacity-50"
                     title="Delete attachment"
                     aria-label={`Delete ${a.file_name}`}
                   >

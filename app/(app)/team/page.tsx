@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Users, BarChart3 } from "lucide-react";
+import { LayoutGrid, Table2, UserPlus, Users } from "lucide-react";
 import { requireUser } from "@/server/session";
 import { getActiveWorkspace } from "@/lib/workspace";
 import { can } from "@/server/authz";
@@ -8,13 +8,17 @@ import { getDb } from "@/server/db";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { buttonStyles } from "@/components/ui/button";
-import { MemberCard, type MemberCardData } from "@/components/team/member-card";
+import { Avatar } from "@/components/ui/avatar";
+import { MemberCard, RoleBadge, type MemberCardData } from "@/components/team/member-card";
+import { ROLE_LABEL } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 import type { WorkspaceRole } from "@/types";
 
 /**
  * Team page — workspace members with basic task aggregates. Visible to every
  * workspace member (including viewers); personal stats are the viewer's own,
- * others' basic stats are visible for collaboration.
+ * others' basic stats are visible for collaboration. Supports ?role= filter
+ * pills, ?q= name/email search and a grid/table view toggle.
  */
 
 interface MemberRow {
@@ -40,12 +44,26 @@ interface ProjectRow {
   project_name: string;
 }
 
+const ROLE_FILTERS: Array<{ value: WorkspaceRole | "all"; label: string }> = [
+  { value: "all", label: "All roles" },
+  { value: "OWNER", label: "Owner" },
+  { value: "MANAGER", label: "Manager" },
+  { value: "MEMBER", label: "Member" },
+  { value: "VIEWER", label: "Viewer" },
+];
+
 export default async function TeamPage({
   searchParams,
 }: {
-  searchParams: Promise<{ member?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { member: memberParam } = await searchParams;
+  const sp = await searchParams;
+  const first = (key: string) => {
+    const v = sp[key];
+    return (Array.isArray(v) ? v[0] : v) ?? "";
+  };
+  const memberParam = first("member");
+
   const user = await requireUser();
   const active = await getActiveWorkspace(user);
   if (!active) {
@@ -139,20 +157,122 @@ export default async function TeamPage({
   const memberCount = members.length;
   const canViewAnalytics = can(role, "analytics.view");
 
+  // Filters: ?role= (exact workspace role), ?q= (name or email substring), ?view=.
+  const rawRole = first("role");
+  const roleFilter = ROLE_FILTERS.some((f) => f.value === rawRole)
+    ? (rawRole as WorkspaceRole | "all")
+    : "all";
+  const q = first("q").trim().toLowerCase();
+  const view: "grid" | "table" = first("view") === "table" ? "table" : "grid";
+
+  const roleCounts: Record<string, number> = { all: memberCount };
+  for (const m of members) roleCounts[m.role] = (roleCounts[m.role] ?? 0) + 1;
+
+  const filtered = members
+    .filter((m) => (roleFilter === "all" ? true : m.role === roleFilter))
+    .filter((m) =>
+      q ? m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q) : true
+    );
+
+  /** Builds an href preserving the other filter params. */
+  const teamHref = (opts: { role?: WorkspaceRole | "all"; q?: string; view?: "grid" | "table" }) => {
+    const params = new URLSearchParams();
+    const r = opts.role ?? roleFilter;
+    const query = opts.q ?? q;
+    const v = opts.view ?? view;
+    if (r !== "all") params.set("role", r);
+    if (query) params.set("q", query);
+    if (v === "table") params.set("view", "table");
+    const qs = params.toString();
+    return qs ? `/team?${qs}` : "/team";
+  };
+
   return (
-    <div>
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Team"
         subtitle={`${memberCount} ${memberCount === 1 ? "member" : "members"} in ${workspace.name}`}
         actions={
-          canViewAnalytics ? (
-            <Link href="/analytics" className={buttonStyles("secondary", "sm")}>
-              <BarChart3 className="h-3.5 w-3.5" />
-              View contribution analytics
+          <>
+            {/* Grid / Table view toggle */}
+            <div className="inline-flex items-center gap-1 rounded-lg border border-border-subtle bg-surface-container p-1">
+              <Link
+                href={teamHref({ view: "grid" })}
+                aria-current={view === "grid" ? "true" : undefined}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors duration-150",
+                  view === "grid"
+                    ? "bg-surface text-slate-900 shadow-sm"
+                    : "text-secondary hover:text-slate-900"
+                )}
+              >
+                <LayoutGrid className="h-4 w-4" aria-hidden />
+                Grid
+              </Link>
+              <Link
+                href={teamHref({ view: "table" })}
+                aria-current={view === "table" ? "true" : undefined}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors duration-150",
+                  view === "table"
+                    ? "bg-surface text-slate-900 shadow-sm"
+                    : "text-secondary hover:text-slate-900"
+                )}
+              >
+                <Table2 className="h-4 w-4" aria-hidden />
+                Table
+              </Link>
+            </div>
+            {/* Invites are managed on the workspace page (real invitation flow) */}
+            <Link
+              href={`/workspaces/${workspace.id}`}
+              className={buttonStyles("primary", "sm")}
+            >
+              <UserPlus className="h-4 w-4" aria-hidden />
+              Invite member
             </Link>
-          ) : null
+          </>
         }
       />
+
+      {/* Search + role filter pills */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3 shadow-[var(--shadow-card)]">
+        <form action="/team" method="get" className="relative flex w-full items-center sm:w-72">
+          {roleFilter !== "all" && <input type="hidden" name="role" value={roleFilter} />}
+          {view === "table" && <input type="hidden" name="view" value="table" />}
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            aria-label="Search team members by name or email"
+            placeholder="Search by name or email..."
+            className="h-9 w-full rounded-md border border-border-subtle bg-surface py-1.5 pl-9 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          />
+        </form>
+        <nav className="flex flex-wrap items-center gap-2" aria-label="Filter members by role">
+          {ROLE_FILTERS.filter((f) => f.value === "all" || roleCounts[f.value]).map((f) => {
+            const isActive = f.value === roleFilter;
+            return (
+              <Link
+                key={f.value}
+                href={teamHref({ role: f.value })}
+                aria-current={isActive ? "true" : undefined}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium transition-colors duration-150",
+                  isActive
+                    ? "bg-primary-container text-on-primary-container"
+                    : "bg-canvas text-secondary hover:bg-surface-container hover:text-slate-900"
+                )}
+              >
+                {f.label}
+                <span className={cn("text-xs tabular-nums", isActive ? "opacity-70" : "opacity-60")}>
+                  {f.value === "all" ? roleCounts.all : (roleCounts[f.value] ?? 0)}
+                </span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
 
       {memberCount <= 1 ? (
         <EmptyState
@@ -160,18 +280,86 @@ export default async function TeamPage({
           title="It's just you here"
           description="Invite teammates from workspace settings to start collaborating and see their contribution here."
           action={
-            <Link href="/workspaces" className={buttonStyles("primary", "md")}>
-              Open workspace settings
+            <Link href={`/workspaces/${workspace.id}`} className={buttonStyles("primary", "md")}>
+              Invite teammates
             </Link>
           }
         />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="No members match"
+          description={
+            q
+              ? `No team member name or email matches "${q}".`
+              : "No members have this role yet."
+          }
+          action={
+            <Link href="/team" className={buttonStyles("secondary", "sm")}>
+              Clear filters
+            </Link>
+          }
+        />
+      ) : view === "table" ? (
+        <TeamTable members={filtered} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {members.map((m) => (
+        <div className="grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((m) => (
             <MemberCard key={m.userId} member={m} />
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Stitch table view: member, role, assigned, completed, overdue. */
+function TeamTable({ members }: { members: MemberCardData[] }) {
+  return (
+    <div className="w-full overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+      <table className="w-full border-collapse text-left">
+        <thead className="border-b border-border-subtle bg-canvas">
+          <tr>
+            {["Member", "Role", "Assigned", "Completed", "Overdue"].map((h, i) => (
+              <th key={h} scope="col" className={cn("px-4 py-3", i === 4 && "text-right")}>
+                <span className="text-xs font-medium uppercase tracking-wider text-secondary">
+                  {h}
+                </span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border-subtle">
+          {members.map((m) => (
+            <tr key={m.userId} className="transition-colors duration-150 hover:bg-canvas">
+              <td className="px-4 py-3">
+                <Link href={`/team/${m.userId}`} className="group flex items-center gap-3">
+                  <Avatar name={m.name} color={m.avatarColor} size="md" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-slate-900 group-hover:text-primary">
+                      {m.name}
+                    </span>
+                    <span className="block truncate text-xs text-secondary">{m.email}</span>
+                  </span>
+                </Link>
+              </td>
+              <td className="px-4 py-3">
+                <RoleBadge role={m.role} />
+              </td>
+              <td className="px-4 py-3 text-[13px] tabular-nums text-slate-900">{m.assigned}</td>
+              <td className="px-4 py-3 text-[13px] tabular-nums text-success">{m.completed}</td>
+              <td
+                className={cn(
+                  "px-4 py-3 text-right text-[13px] tabular-nums",
+                  m.overdue > 0 ? "text-error" : "text-slate-900"
+                )}
+              >
+                {m.overdue}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

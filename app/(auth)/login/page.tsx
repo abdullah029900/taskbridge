@@ -26,7 +26,14 @@ export default async function LoginPage({
 
   return (
     <Card>
-      <CardHeader title="Sign in" subtitle="Welcome back. Pick up where your team left off." />
+      <CardHeader
+        title={
+          <span className="block text-[22px] font-semibold tracking-[-0.015em] text-slate-900">
+            Sign in
+          </span>
+        }
+        subtitle="Welcome back. Pick up where your team left off."
+      />
       <CardBody>
         <LoginForm next={next} />
       </CardBody>

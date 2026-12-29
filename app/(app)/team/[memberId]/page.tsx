@@ -71,7 +71,7 @@ function TaskItem({ task, showCompletedAt }: { task: MemberTaskRow; showComplete
     <li>
       <Link
         href={`/tasks?task=${task.id}`}
-        className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-slate-50"
+        className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-canvas"
       >
         <Badge className={cn("shrink-0", TASK_STATUS_CLASS[task.status])}>
           {TASK_STATUS_LABEL[task.status]}
@@ -107,7 +107,7 @@ function TaskList({
     return <p className="px-4 py-6 text-center text-xs text-slate-400">{emptyText}</p>;
   }
   return (
-    <ul className="divide-y divide-slate-100">
+    <ul className="divide-y divide-border-subtle">
       {tasks.map((t) => (
         <TaskItem key={t.id} task={t} showCompletedAt={showCompletedAt} />
       ))}
@@ -244,59 +244,58 @@ export default async function MemberDetailPage({
   const canGiveFeedback = can(role, "feedback.create") && !isSelf;
 
   return (
-    <div>
+    <div className="flex flex-col gap-5">
       <Link
         href="/team"
-        className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition-colors hover:text-slate-800"
+        className="inline-flex items-center gap-1 text-xs font-medium text-secondary transition-colors hover:text-slate-800"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to team
       </Link>
 
-      <div className="mt-3">
-        <PageHeader
-          title={member.name}
-          subtitle={`Member since ${fmtDate(member.joined_at)}`}
-          actions={
-            <div className="flex items-center gap-2">
+      {/* Profile header card (Stitch spec) */}
+      <section className="flex flex-col justify-between gap-4 rounded-xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center">
+        <div className="flex min-w-0 items-center gap-4">
+          <Avatar
+            name={member.name}
+            color={member.avatar_color}
+            size="lg"
+            className="h-16 w-16 text-lg"
+          />
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-[22px] font-semibold leading-7 tracking-[-0.015em] text-slate-900">
+                {member.name}
+              </h1>
               {isSelf && (
-                <Badge className="border-slate-200 bg-white text-slate-500">You</Badge>
+                <Badge className="bg-secondary-container text-on-secondary-container">You</Badge>
               )}
               <RoleBadge role={member.role} />
             </div>
-          }
-        />
-      </div>
+            <span className="truncate text-sm text-secondary">
+              {member.email} · Member since {fmtDate(member.joined_at)}
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {projects.length === 0 ? (
+            <span className="text-[13px] text-slate-400">Not on any project yet</span>
+          ) : (
+            projects.map((p) => (
+              <Link
+                key={p.id}
+                href={`/projects?project=${p.id}`}
+                title={p.name}
+                className="max-w-[12rem] truncate rounded-full bg-surface-container px-3 py-1 text-[13px] font-medium text-slate-900 transition-colors duration-150 hover:bg-surface-container-high"
+              >
+                {p.name}
+              </Link>
+            ))
+          )}
+        </div>
+      </section>
 
-      <div className="space-y-6">
-        {/* Profile */}
-        <Card>
-          <CardBody className="flex flex-wrap items-center gap-4">
-            <Avatar name={member.name} color={member.avatar_color} size="lg" />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-slate-900">{member.email}</p>
-              <p className="mt-0.5 text-xs text-slate-400">
-                Joined {fmtDate(member.joined_at)} · {assignedCount} assigned {assignedCount === 1 ? "task" : "tasks"}
-              </p>
-            </div>
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-              {projects.length === 0 ? (
-                <span className="text-xs text-slate-400">Not on any project yet</span>
-              ) : (
-                projects.map((p) => (
-                  <Link
-                    key={p.id}
-                    href={`/projects?project=${p.id}`}
-                    title={p.name}
-                    className="max-w-[10rem] truncate rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 transition-colors hover:bg-slate-100"
-                  >
-                    {p.name}
-                  </Link>
-                ))
-              )}
-            </div>
-          </CardBody>
-        </Card>
+      <div className="flex flex-col gap-6">
 
         {/* Tasks */}
         <div className="grid gap-4 lg:grid-cols-2">
@@ -314,24 +313,24 @@ export default async function MemberDetailPage({
         </div>
 
         {overdueTasks.length > 0 && (
-          <Card className="border-red-200">
+          <Card className="border-error/30">
             <CardHeader
               title={
-                <span className="flex items-center gap-2 text-red-700">
+                <span className="flex items-center gap-2 text-error">
                   Overdue
-                  <span className="rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold text-red-600">
+                  <span className="rounded bg-error-container px-1.5 py-0.5 text-[10px] font-semibold text-error">
                     {overdueTotal.c}
                   </span>
                 </span>
               }
               subtitle="Assigned tasks past their due date and not completed"
             />
-            <ul className="divide-y divide-red-100">
+            <ul className="divide-y divide-error-container">
               {overdueTasks.map((t) => (
-                <li key={t.id} className="bg-red-50/40">
+                <li key={t.id} className="bg-error-container/30">
                   <Link
                     href={`/tasks?task=${t.id}`}
-                    className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-red-50/80"
+                    className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-error-container/60"
                   >
                     <Badge className={cn("shrink-0", TASK_STATUS_CLASS[t.status])}>
                       {TASK_STATUS_LABEL[t.status]}
@@ -345,7 +344,7 @@ export default async function MemberDetailPage({
                     <span className="hidden max-w-[10rem] shrink-0 truncate text-xs text-slate-400 sm:block" title={t.project_name}>
                       {t.project_name}
                     </span>
-                    <span className="shrink-0 text-xs font-medium text-red-600">
+                    <span className="shrink-0 text-xs font-medium text-error">
                       Due {fmtDate(t.due_date)}
                     </span>
                   </Link>
@@ -353,7 +352,7 @@ export default async function MemberDetailPage({
               ))}
             </ul>
             {overdueTotal.c > overdueTasks.length && (
-              <p className="border-t border-red-100 px-4 py-2 text-xs text-slate-500">
+              <p className="border-t border-error-container px-4 py-2 text-xs text-secondary">
                 {overdueTotal.c - overdueTasks.length} more overdue {overdueTotal.c - overdueTasks.length === 1 ? "task is" : "tasks are"} not shown — open the task list for the full picture.
               </p>
             )}
@@ -393,7 +392,7 @@ export default async function MemberDetailPage({
             <h2 id="feedback-heading" className="text-sm font-semibold text-slate-900">
               Peer feedback
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-secondary">
               Transparent by design — ratings are shown with the author's name.
             </p>
           </div>
@@ -411,7 +410,7 @@ export default async function MemberDetailPage({
                   No feedback received yet.
                 </p>
               ) : (
-                <ul className="max-h-96 divide-y divide-slate-100 overflow-y-auto">
+                <ul className="max-h-96 divide-y divide-border-subtle overflow-y-auto">
                   {received.map((r) => (
                     <li key={r.id} className="px-5 py-3">
                       <div className="flex items-center justify-between gap-3">
@@ -424,7 +423,7 @@ export default async function MemberDetailPage({
                         <StarRating value={r.rating} />
                       </div>
                       <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <Badge className="border-slate-200 bg-slate-50 text-slate-600">
+                        <Badge className="border-border-subtle bg-canvas text-secondary">
                           {FEEDBACK_DIMENSION_LABEL[r.dimension]}
                         </Badge>
                         {r.task_title && (
@@ -437,7 +436,7 @@ export default async function MemberDetailPage({
                         )}
                         <span className="text-xs text-slate-400">{fmtDate(r.created_at)}</span>
                       </div>
-                      {r.comment && <p className="mt-1.5 text-sm text-slate-600">{r.comment}</p>}
+                      {r.comment && <p className="mt-1.5 text-sm text-secondary">{r.comment}</p>}
                     </li>
                   ))}
                 </ul>

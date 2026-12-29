@@ -226,7 +226,13 @@ export function TaskFormDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={isAssignedScope ? "Update progress" : isEdit ? "Edit task" : "New task"}
+      title={
+        isAssignedScope
+          ? "Update progress"
+          : isEdit
+            ? "Edit task"
+            : "Create task"
+      }
       description={
         isAssignedScope
           ? "As the assignee you can update the status and log actual hours."

@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Pencil, Trash2 } from "lucide-react";
+import { PenLine, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -65,13 +65,13 @@ export function TaskDetailActions({
       <div className="flex items-center gap-2">
         <label
           htmlFor="task-quick-status"
-          className="text-xs font-medium uppercase tracking-wide text-slate-500"
+          className="text-[13px] font-medium text-secondary"
         >
           Status
         </label>
         <Select
           id="task-quick-status"
-          className="h-9.5 w-40 text-xs"
+          className="h-9 w-36 text-[13px]"
           value={status}
           disabled={pending}
           onChange={(e) => changeStatus(e.target.value as TaskStatus)}
@@ -86,12 +86,16 @@ export function TaskDetailActions({
 
       {canEdit && (
         <Button variant="secondary" onClick={() => setEditOpen(true)}>
-          <Pencil className="h-4 w-4" />
-          Edit
+          <PenLine className="h-4 w-4" />
+          Edit task
         </Button>
       )}
       {canDelete && (
-        <Button variant="secondary" onClick={() => setDeleteOpen(true)}>
+        <Button
+          variant="secondary"
+          className="text-error hover:bg-error-container hover:text-error"
+          onClick={() => setDeleteOpen(true)}
+        >
           <Trash2 className="h-4 w-4" />
           Delete
         </Button>

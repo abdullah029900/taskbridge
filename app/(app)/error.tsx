@@ -16,12 +16,12 @@ export default function AppError({
   }, [error]);
 
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-[var(--shadow-card)]">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50">
-        <TriangleAlert className="h-5.5 w-5.5 text-red-600" aria-hidden />
+    <div className="flex flex-col items-center justify-center rounded-xl border border-border-subtle bg-surface px-6 py-16 text-center shadow-[var(--shadow-card)]">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-error-container">
+        <TriangleAlert className="h-5.5 w-5.5 text-error" aria-hidden />
       </div>
       <h2 className="mt-4 text-base font-semibold text-slate-900">Something went wrong</h2>
-      <p className="mt-1.5 max-w-sm text-sm text-slate-500">
+      <p className="mt-1.5 max-w-sm text-sm text-secondary">
         The page failed to load. You can retry — if the problem persists, sign out and sign back
         in.
       </p>

@@ -5,13 +5,13 @@ import { requireUser } from "@/server/session";
 import { getDb } from "@/server/db";
 import { HttpError, can, requireWorkspace } from "@/server/authz";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { PageHeader } from "@/components/shared/page-header";
-import { RoleBadge } from "@/components/layout/role-badge";
+import { Avatar } from "@/components/ui/avatar";
 import { MembersTable, type MemberRow } from "@/app/(app)/workspaces/[id]/members-table";
 import {
   InvitePanel,
   type PendingInvitationRow,
 } from "@/app/(app)/workspaces/[id]/invite-panel";
+import { RoleToneBadge } from "@/app/(app)/workspaces/workspace-dialogs";
 import {
   DeleteWorkspaceCard,
   InviteCodeCard,
@@ -62,24 +62,39 @@ export default async function WorkspaceDetailPage({
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={workspace.name}
-        subtitle={`/${workspace.slug}${workspace.description ? ` — ${workspace.description}` : ""}`}
-        actions={
-          <div className="flex items-center gap-2">
-            <RoleBadge role={role} />
+      {/* Header card */}
+      <Card className="p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <Avatar name={workspace.name} size="lg" />
+            <div className="min-w-0">
+              <h1 className="truncate text-[22px] font-bold tracking-[-0.015em] text-slate-900">
+                {workspace.name}
+              </h1>
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-secondary">
+                <span className="text-slate-400">/{workspace.slug}</span>
+                <span aria-hidden>·</span>
+                <span className="tabular-nums">
+                  {members.length} {members.length === 1 ? "member" : "members"}
+                </span>
+                <span aria-hidden>·</span>
+                <span>
+                  Join code{" "}
+                  <span className="font-mono font-medium tracking-[0.08em] text-slate-700">
+                    {workspace.invite_code}
+                  </span>
+                </span>
+                {workspace.description && (
+                  <>
+                    <span aria-hidden>·</span>
+                    <span className="min-w-0 truncate">{workspace.description}</span>
+                  </>
+                )}
+              </p>
+            </div>
           </div>
-        }
-      />
-
-      <Card>
-        <CardHeader
-          title="Invite code"
-          subtitle="Share this code so teammates can join the workspace themselves."
-        />
-        <CardBody>
-          <InviteCodeCard inviteCode={workspace.invite_code} />
-        </CardBody>
+          <RoleToneBadge role={role} />
+        </div>
       </Card>
 
       <Card>
@@ -97,14 +112,28 @@ export default async function WorkspaceDetailPage({
         </CardBody>
       </Card>
 
-      {canInvite && (
+      {canInvite ? (
         <Card>
           <CardHeader
             title="Invite people"
-            subtitle="Send an invitation by email. Existing users are notified in-app."
+            subtitle="Send an invitation by email or share the join code. Existing users are notified in-app."
           />
           <CardBody>
-            <InvitePanel workspaceId={workspace.id} invitations={invitations} />
+            <InvitePanel
+              workspaceId={workspace.id}
+              inviteCode={workspace.invite_code}
+              invitations={invitations}
+            />
+          </CardBody>
+        </Card>
+      ) : (
+        <Card>
+          <CardHeader
+            title="Invite code"
+            subtitle="Share this code so teammates can join the workspace themselves."
+          />
+          <CardBody>
+            <InviteCodeCard inviteCode={workspace.invite_code} />
           </CardBody>
         </Card>
       )}
@@ -127,24 +156,16 @@ export default async function WorkspaceDetailPage({
         )}
 
         {isOwner && (
-          <Card className="border-red-200">
-            <CardHeader
-              title={<span className="text-red-700">Danger zone</span>}
-              subtitle="Irreversible actions for this workspace."
-            />
-            <CardBody>
-              <DeleteWorkspaceCard workspaceId={workspace.id} workspaceName={workspace.name} />
-            </CardBody>
-          </Card>
+          <DeleteWorkspaceCard workspaceId={workspace.id} workspaceName={workspace.name} />
         )}
 
         {!isOwner && (
           <Card className="xl:col-span-2">
-            <CardBody className="flex items-center gap-3 text-sm text-slate-500">
+            <CardBody className="flex items-center gap-3 text-sm text-secondary">
               <Building2 className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
               Workspace settings, invitations and member management are available to owners
               {canInvite ? " and managers (invitations)" : ""}. Your role:{" "}
-              <RoleBadge role={role} />.
+              <RoleToneBadge role={role} />.
             </CardBody>
           </Card>
         )}

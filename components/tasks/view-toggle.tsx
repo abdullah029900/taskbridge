@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Kanban, Table2 } from "lucide-react";
+import { KanbanSquare, Table2 } from "lucide-react";
 import { Tabs } from "@/components/ui/tabs";
 
 /** Board / table view toggle — keeps all other query params intact. */
@@ -17,7 +17,7 @@ export function ViewToggle({
   return (
     <Tabs
       items={[
-        { value: "board", label: "Board", icon: <Kanban className="h-4 w-4" /> },
+        { value: "board", label: "Board", icon: <KanbanSquare className="h-4 w-4" /> },
         { value: "table", label: "Table", icon: <Table2 className="h-4 w-4" /> },
       ]}
       value={view}

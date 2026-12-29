@@ -7,10 +7,10 @@ import type {
 } from "react";
 
 const baseField =
-  "w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 " +
+  "w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm text-slate-900 " +
   "placeholder:text-slate-400 shadow-sm transition-colors " +
   "focus:border-brand-400 focus:ring-2 focus:ring-primary-container focus:outline-none " +
-  "disabled:bg-slate-50 disabled:text-slate-400";
+  "disabled:bg-canvas disabled:text-slate-400";
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(baseField, "h-10", className)} {...props} />;
@@ -31,7 +31,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
 export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn("mb-1.5 block text-[13px] font-medium text-slate-600", className)}
+      className={cn("mb-1.5 block text-[13px] font-medium text-secondary", className)}
       {...props}
     />
   );
@@ -57,7 +57,7 @@ export function Field({
       {children}
       {hint && !error && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
       {error && (
-        <p className="mt-1 text-xs font-medium text-red-600" role="alert">
+        <p className="mt-1 text-xs font-medium text-error" role="alert">
           {error}
         </p>
       )}

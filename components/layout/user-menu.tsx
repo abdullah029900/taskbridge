@@ -7,7 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Dropdown, DropdownItem, DropdownSeparator } from "@/components/ui/dropdown";
 import { useWorkspaceContext } from "@/components/layout/workspace-context";
 
-/** Avatar + name menu with settings, notifications and logout (form action). */
+/** Avatar account menu: identity header, settings, notifications and logout. */
 export function UserMenu() {
   const router = useRouter();
   const { user } = useWorkspaceContext();
@@ -19,23 +19,20 @@ export function UserMenu() {
           type="button"
           aria-label="Account menu"
           aria-expanded={open}
-          className="flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-1.5 shadow-sm transition-colors hover:bg-slate-50"
+          className="flex items-center gap-1 rounded-full p-0.5 transition-colors duration-150 hover:bg-surface-container"
         >
           <Avatar name={user.name} color={user.avatar_color} size="sm" />
-          <span className="hidden max-w-[140px] truncate text-sm font-medium text-slate-700 sm:block">
-            {user.name}
-          </span>
-          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
+          <ChevronDown className="hidden h-4 w-4 text-secondary sm:block" aria-hidden />
         </button>
       )}
     >
       {(close) => (
         <>
-          <div className="flex items-center gap-2.5 px-2.5 pb-2 pt-1.5">
+          <div className="flex items-center gap-2.5 px-2 pb-2 pt-1">
             <Avatar name={user.name} color={user.avatar_color} size="md" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
-              <p className="truncate text-xs text-slate-400">{user.email}</p>
+              <p className="truncate text-xs text-secondary">{user.email}</p>
             </div>
           </div>
           <DropdownSeparator />
@@ -61,7 +58,7 @@ export function UserMenu() {
           <form action={logoutAction}>
             <button
               type="submit"
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50"
+              className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-error transition-colors duration-150 hover:bg-error-container"
             >
               <LogOut className="h-4 w-4" aria-hidden />
               Log out

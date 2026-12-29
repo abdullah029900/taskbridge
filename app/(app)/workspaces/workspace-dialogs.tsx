@@ -10,12 +10,30 @@ import {
   joinByCodeAction,
 } from "@/app/(app)/workspaces/actions";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { workspaceCreateSchema } from "@/server/validators";
 import { ROLE_LABEL } from "@/lib/constants";
 import { zodFieldErrors } from "@/components/layout/form-utils";
 import type { WorkspaceRole } from "@/types";
+
+/** Spec role tones: owner=brand, manager=warning, member/viewer=neutral. */
+const ROLE_TONE: Record<WorkspaceRole, "brand" | "warning" | "neutral"> = {
+  OWNER: "brand",
+  MANAGER: "warning",
+  MEMBER: "neutral",
+  VIEWER: "neutral",
+};
+
+/** Role chip using design-system container tones. */
+export function RoleToneBadge({ role, className }: { role: WorkspaceRole; className?: string }) {
+  return (
+    <Badge tone={ROLE_TONE[role]} className={className}>
+      {ROLE_LABEL[role]}
+    </Badge>
+  );
+}
 
 /** "New workspace" dialog: any member can create one and becomes its OWNER. */
 export function NewWorkspaceDialog({
@@ -193,16 +211,16 @@ export function AcceptInvitationCard({ invite }: { invite: PendingInvite }) {
   }
 
   return (
-    <div className="rounded-xl border border-brand-200 bg-brand-50 p-5">
-      <h2 className="text-sm font-semibold text-brand-900">
+    <div className="rounded-xl border border-brand-200 bg-primary-container p-5">
+      <h2 className="text-[15px] font-semibold text-on-primary-container">
         Invitation to join {invite.workspaceName}
       </h2>
-      <p className="mt-1 text-sm text-brand-700">
+      <p className="mt-1 text-[13px] leading-[18px] text-on-primary-container/80">
         You have been invited as {ROLE_LABEL[invite.role]}. Accept to start collaborating in this
         workspace.
       </p>
       {failed && (
-        <p className="mt-2 text-sm font-medium text-red-600" role="alert">
+        <p className="mt-2 text-sm font-medium text-error" role="alert">
           {failed}
         </p>
       )}
@@ -233,7 +251,7 @@ export function WorkspaceListActions() {
       </Button>
       <Button onClick={() => setCreateOpen(true)}>
         <Plus className="h-4 w-4" aria-hidden />
-        New workspace
+        Create workspace
       </Button>
       <NewWorkspaceDialog open={createOpen} onClose={() => setCreateOpen(false)} />
       <JoinWorkspaceDialog open={joinOpen} onClose={() => setJoinOpen(false)} />

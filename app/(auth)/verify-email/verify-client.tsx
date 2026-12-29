@@ -38,8 +38,10 @@ export function VerifyEmailClient({ token }: { token: string }) {
 
   if (state === "verifying" || state === "done") {
     return (
-      <div className="flex flex-col items-center gap-3 py-6 text-sm text-slate-500">
-        <LoaderCircle className="h-6 w-6 animate-spin text-brand-600" aria-hidden />
+      <div className="flex flex-col items-center gap-3 py-6 text-sm text-secondary">
+        <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary-container">
+          <LoaderCircle className="h-5 w-5 animate-spin text-primary" aria-hidden />
+        </span>
         <p>
           {state === "done"
             ? "Email verified. Taking you to your dashboard…"
@@ -50,12 +52,14 @@ export function VerifyEmailClient({ token }: { token: string }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
-        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-        <p>{message || "We could not verify this email address."}</p>
-      </div>
-      <div className="flex flex-col gap-2">
+    <div className="flex flex-col items-center gap-3 py-4 text-center">
+      <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-error-container">
+        <TriangleAlert className="h-5 w-5 text-error" aria-hidden />
+      </span>
+      <p className="text-sm text-secondary">
+        {message || "We could not verify this email address."}
+      </p>
+      <div className="mt-1 flex w-full flex-col gap-2">
         <Link href="/dashboard" className={buttonStyles("primary", "md", "w-full justify-center")}>
           Go to dashboard
         </Link>

@@ -72,11 +72,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
         />
       </Field>
       <Button type="submit" className="w-full justify-center" disabled={pending}>
-        {pending ? "Updating password…" : "Update password"}
+        {pending ? "Setting password…" : "Set new password"}
       </Button>
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-secondary">
         Remembered your password?{" "}
-        <Link href="/login" className="font-medium text-brand-600 hover:text-brand-700">
+        <Link href="/login" className="text-[13px] font-medium text-primary hover:underline">
           Sign in
         </Link>
       </p>

@@ -38,9 +38,9 @@ function MetricGroup({
   footer?: React.ReactNode;
 }) {
   return (
-    <section className="rounded-lg border border-slate-100 bg-slate-50/60 p-3.5">
-      <h4 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{title}</h4>
-      <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{formula}</p>
+    <section className="rounded-lg border border-border-subtle bg-canvas/60 p-3.5">
+      <h4 className="text-[11px] font-semibold uppercase tracking-wide text-secondary">{title}</h4>
+      <p className="mt-0.5 text-[11px] leading-snug text-secondary">{formula}</p>
       <dl className="mt-2 space-y-0.5">{children}</dl>
       {footer}
     </section>
@@ -58,7 +58,7 @@ function MetricRow({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-0.5">
-      <dt className="text-xs text-slate-500">{label}</dt>
+      <dt className="text-xs text-secondary">{label}</dt>
       <dd className={cn("text-right text-sm font-medium text-slate-800", valueClass)}>{value}</dd>
     </div>
   );
@@ -76,22 +76,22 @@ function DimensionBars({ contribution }: { contribution: MemberContribution }) {
         return (
           <div key={d} className="flex items-center gap-2">
             <span
-              className="w-24 shrink-0 truncate text-[11px] text-slate-500"
+              className="w-24 shrink-0 truncate text-[11px] text-secondary"
               title={FEEDBACK_DIMENSION_LABEL[d]}
             >
               {FEEDBACK_DIMENSION_LABEL[d]}
             </span>
             <div
-              className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"
+              className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-container"
               role="img"
               aria-label={`${FEEDBACK_DIMENSION_LABEL[d]}: ${label}`}
             >
               <div
-                className="h-full rounded-full bg-amber-400"
+                className="h-full rounded-full bg-warning"
                 style={{ width: `${stat.count > 0 ? (stat.avg / 5) * 100 : 0}%` }}
               />
             </div>
-            <span className="w-7 shrink-0 text-right text-[11px] font-medium tabular-nums text-slate-600">
+            <span className="w-7 shrink-0 text-right text-[11px] font-medium tabular-nums text-secondary">
               {stat.count > 0 ? stat.avg.toFixed(1) : "—"}
             </span>
           </div>
@@ -115,7 +115,7 @@ export function ContributionCard({
   return (
     <Card className="h-full">
       {member && (
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+        <div className="flex items-center justify-between gap-3 border-b border-border-subtle px-5 py-3.5">
           <AvatarWithName name={member.name} color={member.avatarColor} size="md" />
           <RoleBadge role={member.role} />
         </div>
@@ -155,7 +155,7 @@ export function ContributionCard({
             <MetricRow
               label="Overdue tasks"
               value={timeliness.overdue}
-              valueClass={timeliness.overdue > 0 ? "text-red-600" : undefined}
+              valueClass={timeliness.overdue > 0 ? "text-error" : undefined}
             />
             <MetricRow label="Avg cycle time" value={fmtHours(timeliness.avgCycleHours)} />
             <MetricRow label="Avg lateness" value={fmtHours(timeliness.avgLatenessHours)} />
@@ -168,7 +168,7 @@ export function ContributionCard({
               <>
                 <DimensionBars contribution={contribution} />
                 {feedback.count > 0 && feedback.lowSample && (
-                  <p className="mt-2 inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">
+                  <p className="mt-2 inline-flex items-center gap-1 rounded-md border border-warning/40 bg-warning-container px-1.5 py-0.5 text-[10px] font-medium text-on-warning-container">
                     Small sample — interpret with care
                   </p>
                 )}

@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 import { TaskFormDialog } from "@/components/tasks/task-form-dialog";
 import type { MemberOption, ProjectOption } from "@/components/tasks/types";
 
-/** "New task" button that opens the create dialog (project preselectable). */
+/** "Create task" button that opens the create dialog (project preselectable). */
 export function NewTaskButton({
   projects,
   members,
   defaultProjectId,
-  label = "New task",
+  label = "Create task",
 }: {
   projects: ProjectOption[];
   members: MemberOption[];

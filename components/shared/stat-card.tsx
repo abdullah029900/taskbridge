@@ -24,15 +24,22 @@ export function StatCard({
     success: "bg-success-container text-success",
   };
   const body = (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-md">
-      <div className="flex items-center justify-between">
-        <p className="text-[13px] font-medium text-slate-600">{label}</p>
-        <span className={cn("flex h-9 w-9 items-center justify-center rounded-lg", tones[tone])}>
-          <Icon className="h-4.5 w-4.5" />
+    <div className="flex h-full flex-col justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] transition-shadow duration-150 hover:shadow-md">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[13px] font-medium text-secondary">{label}</p>
+        <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", tones[tone])}>
+          <Icon className="h-4.5 w-4.5" aria-hidden />
         </span>
       </div>
-      <p className="mt-2 text-[30px] font-bold leading-9 tracking-[-0.01em] text-slate-900 tabular-nums">{value}</p>
-      {hint && <p className="mt-1.5 text-[13px] text-slate-400">{hint}</p>}
+      <p
+        className={cn(
+          "text-[28px] font-semibold leading-9 tracking-[-0.02em] tabular-nums text-slate-900",
+          tone === "danger" && "text-error"
+        )}
+      >
+        {value}
+      </p>
+      {hint && <p className="text-xs text-slate-400">{hint}</p>}
     </div>
   );
   return href ? (
@@ -59,7 +66,7 @@ export function ProgressBar({
     warning: "bg-warning",
   };
   return (
-    <div className={cn("h-2 w-full overflow-hidden rounded-full bg-slate-100", className)}>
+    <div className={cn("h-2 w-full overflow-hidden rounded-full bg-surface-container", className)}>
       <div
         className={cn("h-full rounded-full transition-all", tones[tone])}
         style={{ width: `${Math.max(0, Math.min(100, value))}%` }}

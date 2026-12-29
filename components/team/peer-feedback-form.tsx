@@ -71,7 +71,7 @@ export function StarRating({
           onClick={() => onChange(i)}
           onMouseEnter={() => setHover(i)}
           onMouseLeave={() => setHover(0)}
-          className="rounded p-0.5 transition-colors hover:bg-amber-50"
+          className="rounded p-0.5 transition-colors hover:bg-warning-container"
         >
           <Star
             className={cn(

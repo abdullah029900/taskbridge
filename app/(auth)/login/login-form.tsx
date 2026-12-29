@@ -71,7 +71,7 @@ export function LoginForm({ next }: { next: string }) {
       <div className="flex items-center justify-end">
         <Link
           href="/forgot-password"
-          className="text-xs font-medium text-brand-600 hover:text-brand-700"
+          className="text-[13px] font-medium text-primary hover:underline"
         >
           Forgot your password?
         </Link>
@@ -79,9 +79,9 @@ export function LoginForm({ next }: { next: string }) {
       <Button type="submit" className="w-full justify-center" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </Button>
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-secondary">
         New to TaskBridge?{" "}
-        <Link href="/register" className="font-medium text-brand-600 hover:text-brand-700">
+        <Link href="/register" className="text-[13px] font-medium text-primary hover:underline">
           Create an account
         </Link>
       </p>

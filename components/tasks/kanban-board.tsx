@@ -7,7 +7,6 @@ import { moveTask } from "@/app/(app)/tasks/actions";
 import { TaskCard } from "@/components/tasks/task-card";
 import {
   TASK_STATUSES,
-  TASK_STATUS_CLASS,
   TASK_STATUS_LABEL,
 } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -19,14 +18,14 @@ import type { TaskStatus, TaskWithPeople } from "@/types";
  * action; on failure the board is refreshed back to server truth.
  */
 
-/** Extract the text-color utility of a status for the column accent dot. */
-function statusDotClass(status: TaskStatus): string {
-  return (
-    TASK_STATUS_CLASS[status]
-      .split(" ")
-      .find((c) => c.startsWith("text-")) ?? "text-slate-500"
-  );
-}
+/** Column accent dot color per status (Stitch status palette). */
+const STATUS_DOT_CLASS: Record<TaskStatus, string> = {
+  BACKLOG: "bg-status-backlog",
+  TODO: "bg-status-todo",
+  IN_PROGRESS: "bg-status-progress",
+  IN_REVIEW: "bg-status-review",
+  COMPLETED: "bg-status-completed",
+};
 
 export function KanbanBoard({
   tasks,
@@ -137,7 +136,7 @@ export function KanbanBoard({
 
   return (
     <div className="overflow-x-auto pb-3" role="list" aria-label="Task board">
-      <div className="flex min-w-max items-stretch gap-4 px-0.5 pt-0.5">
+      <div className="flex items-stretch gap-4 px-0.5 pt-0.5">
         {TASK_STATUSES.map((status) => {
           const column = byStatus.get(status) ?? [];
           const active = dragOverStatus === status;
@@ -146,7 +145,7 @@ export function KanbanBoard({
               key={status}
               aria-label={`${TASK_STATUS_LABEL[status]} column, ${column.length} tasks`}
               className={cn(
-                "flex w-[290px] shrink-0 flex-col rounded-xl border border-slate-200 bg-slate-50/80",
+                "flex min-w-[240px] flex-1 flex-col rounded-xl border border-border-subtle bg-canvas p-3",
                 active && "kanban-drop-active"
               )}
               onDragOver={(e) => {
@@ -161,19 +160,19 @@ export function KanbanBoard({
               }}
               onDrop={(e) => handleDrop(e, status)}
             >
-              <header className="flex items-center gap-2 px-3.5 pb-2 pt-3.5">
+              <header className="flex items-center gap-2 px-1 pb-2 pt-1">
                 <span
                   aria-hidden
-                  className={cn("h-2.5 w-2.5 rounded-full bg-current", statusDotClass(status))}
+                  className={cn("h-2 w-2 rounded-full", STATUS_DOT_CLASS[status])}
                 />
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                <h3 className="text-sm font-semibold text-slate-700">
                   {TASK_STATUS_LABEL[status]}
                 </h3>
-                <span className="ml-auto rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                <span className="ml-auto rounded-full bg-surface-container px-2 py-0.5 text-xs font-medium tabular-nums text-secondary">
                   {column.length}
                 </span>
               </header>
-              <div className="flex max-h-[calc(100vh-300px)] min-h-[72px] flex-col gap-2.5 overflow-y-auto px-2.5 pb-3">
+              <div className="flex max-h-[calc(100vh-300px)] min-h-[72px] flex-col gap-3 overflow-y-auto">
                 {column.map((task) => (
                   <TaskCard
                     key={task.id}
@@ -192,7 +191,7 @@ export function KanbanBoard({
                   />
                 ))}
                 {column.length === 0 && (
-                  <p className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-slate-200 px-2 py-6 text-center text-[11px] text-slate-400">
+                  <p className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border-subtle px-2 py-6 text-center text-[11px] text-slate-400">
                     {canDragAny || canDragAssigned
                       ? "Drop tasks here"
                       : "No tasks"}

@@ -145,11 +145,7 @@ export default async function TasksPage({
 
       <PageHeader
         title="Tasks"
-        subtitle={
-          hasActiveFilters
-            ? `${total} ${total === 1 ? "task matches" : "tasks match"} the current filters`
-            : `${total} ${total === 1 ? "task" : "tasks"} in ${workspace.name}`
-        }
+        subtitle="Track sprint deliverables across Kanban columns or filterable table rows."
         actions={
           <>
             <ViewToggle view={view} params={sharedParams} />
@@ -211,7 +207,7 @@ export default async function TasksPage({
       ) : view === "board" ? (
         <>
           {capped && (
-            <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
+            <p className="mb-3 rounded-lg border border-border-subtle bg-warning-container px-3 py-2 text-[13px] text-on-warning-container">
               Showing the first {BOARD_CAP} of {total} matching tasks. Refine
               the filters to narrow the view.
             </p>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, Pencil } from "lucide-react";
+import { Archive, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { ProjectFormDialog } from "@/components/projects/project-form-dialog";
@@ -12,6 +12,7 @@ import type { Project } from "@/types";
 /**
  * Header actions for the project detail page: edit (opens the form dialog)
  * and archive (confirm dialog), shown according to server-side permissions.
+ * Presentation only — the archive confirm dialog wiring is unchanged.
  */
 export function ProjectActions({
   project,
@@ -30,12 +31,16 @@ export function ProjectActions({
     <>
       {canEdit && (
         <Button variant="secondary" onClick={() => setEditOpen(true)}>
-          <Pencil className="h-4 w-4" />
-          Edit
+          <PenLine className="h-4 w-4" />
+          Edit project
         </Button>
       )}
       {canArchive && project.status !== "ARCHIVED" && (
-        <Button variant="secondary" onClick={() => setArchiveOpen(true)}>
+        <Button
+          variant="secondary"
+          className="text-error hover:bg-error-container hover:text-error"
+          onClick={() => setArchiveOpen(true)}
+        >
           <Archive className="h-4 w-4" />
           Archive
         </Button>

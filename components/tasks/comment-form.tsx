@@ -41,7 +41,7 @@ export function CommentForm({
 
   return (
     <form
-      className="border-t border-slate-100 px-5 py-4"
+      className="border-t border-border-subtle px-5 py-4"
       onSubmit={(e) => {
         e.preventDefault();
         submit();

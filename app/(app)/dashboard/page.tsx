@@ -7,10 +7,8 @@ import { getActiveWorkspace } from "@/lib/workspace";
 import { sweepDeadlineNotifications } from "@/server/notify";
 import { can } from "@/server/authz";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { ROLE_LABEL } from "@/lib/constants";
 import {
   getProjectProgress,
   getRecentActivity,
@@ -20,7 +18,7 @@ import {
   getWeeklyProductivity,
   getWorkspaceStats,
 } from "@/lib/dashboard";
-import { StatCards } from "@/components/dashboard/stat-cards";
+import { DashboardGreeting, StatCards } from "@/components/dashboard/stat-cards";
 import { TaskCompletionChart } from "@/components/dashboard/task-completion-chart";
 import { WeeklyProductivityChart } from "@/components/dashboard/weekly-productivity-chart";
 import { ProjectProgress } from "@/components/dashboard/project-progress";
@@ -70,65 +68,70 @@ export default async function DashboardPage() {
 
   const firstName = user.name.trim().split(/\s+/)[0] || user.name;
 
+  // Computed on the server (and passed as props to the client greeting) so
+  // server and client markup always match, regardless of timezone.
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const dateLine = format(now, "EEEE, MMM d, yyyy");
+
   return (
-    <div>
-      {/* Welcome header — mirrors PageHeader's layout, with the workspace and
-          role badges alongside the date (PageHeader.subtitle is string-only). */}
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
-            Welcome back, {firstName}
-          </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <p className="text-sm text-slate-500">{format(new Date(), "EEEE, MMMM d")}</p>
-            <Badge className="max-w-[14rem] truncate border-slate-200 bg-slate-100 text-slate-600">
-              {active.workspace.name}
-            </Badge>
-            <Badge className="border-brand-200 bg-brand-50 text-brand-700">
-              {ROLE_LABEL[active.role]}
-            </Badge>
-          </div>
-        </div>
+    <div className="flex flex-col gap-6">
+      {/* Welcome section — greeting + date · workspace, actions on the right */}
+      <section className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
+        <DashboardGreeting
+          greeting={greeting}
+          firstName={firstName}
+          dateLine={dateLine}
+          workspaceName={active.workspace.name}
+        />
         {can(active.role, "analytics.view") && (
           <Link href="/analytics" className={buttonStyles("secondary", "sm")}>
-            <BarChart3 className="h-3.5 w-3.5" />
+            <BarChart3 className="h-4 w-4" aria-hidden />
             View analytics
           </Link>
         )}
-      </div>
+      </section>
 
-      <div className="space-y-6">
-        <StatCards stats={stats} />
+      {/* KPI cards */}
+      <StatCards stats={stats} />
 
-        <div className="grid gap-4 lg:grid-cols-2">
+      {/* Productivity analytics: donut (5) + 14-day trend (7) */}
+      <section
+        aria-label="Productivity analytics"
+        className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12"
+      >
+        <div className="lg:col-span-5">
           <TaskCompletionChart counts={statusCounts} />
+        </div>
+        <div className="lg:col-span-7">
           <WeeklyProductivityChart data={weekly} />
         </div>
+      </section>
 
-        <div className="grid gap-4 lg:grid-cols-2">
-          <ProjectProgress projects={projects} />
-          <UpcomingDeadlines items={deadlines} />
-        </div>
+      {/* Bottom row: project progress, deadlines, activity */}
+      <section className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3">
+        <ProjectProgress projects={projects} />
+        <UpcomingDeadlines items={deadlines} />
+        {canViewActivity ? (
+          <RecentActivity items={activity} />
+        ) : (
+          <Card className="h-full">
+            <CardHeader
+              title="Recent activity"
+              subtitle="Latest changes in this workspace"
+            />
+            <CardBody>
+              <p className="py-8 text-center text-[13px] text-slate-400">
+                The workspace activity feed is available to owners and managers.
+              </p>
+            </CardBody>
+          </Card>
+        )}
+      </section>
 
-        <div className="grid gap-4 lg:grid-cols-2">
-          {canViewActivity ? (
-            <RecentActivity items={activity} />
-          ) : (
-            <Card className="h-full">
-              <CardHeader
-                title="Recent activity"
-                subtitle="Latest changes in this workspace"
-              />
-              <CardBody>
-                <p className="py-8 text-center text-sm text-slate-400">
-                  The workspace activity feed is available to owners and managers.
-                </p>
-              </CardBody>
-            </Card>
-          )}
-          {team.length > 0 && <TeamProductivity members={team} />}
-        </div>
-      </div>
+      {/* Team completions this week (full-width grid card) */}
+      {team.length > 0 && <TeamProductivity members={team} />}
     </div>
   );
 }

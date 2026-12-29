@@ -40,14 +40,14 @@ export function Pagination({
   }
 
   const baseBtn =
-    "inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 text-xs font-medium transition-colors";
+    "inline-flex h-8 min-w-8 items-center justify-center rounded-md border px-2 text-[13px] font-medium transition-colors";
 
   return (
     <nav
-      className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-3"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle px-5 py-3"
       aria-label="Tasks pagination"
     >
-      <p className="text-xs text-slate-500">
+      <p className="text-[13px] tabular-nums text-secondary">
         Page <span className="font-semibold text-slate-700">{page}</span> of{" "}
         {totalPages}
       </p>
@@ -55,19 +55,19 @@ export function Pagination({
         {page > 1 ? (
           <Link
             href={href(page - 1)}
-            className={cn(baseBtn, "border-slate-200 bg-white text-slate-600 hover:bg-slate-50")}
+            className={cn(baseBtn, "border-border-subtle bg-surface text-secondary hover:bg-canvas")}
             aria-label="Previous page"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
           </Link>
         ) : (
-          <span className={cn(baseBtn, "pointer-events-none border-slate-100 bg-slate-50 text-slate-300")}>
+          <span className={cn(baseBtn, "pointer-events-none border-border-subtle bg-canvas text-slate-300")}>
             <ChevronLeft className="h-3.5 w-3.5" />
           </span>
         )}
         {pages.map((p, i) =>
           p === "gap" ? (
-            <span key={`gap-${i}`} className="px-1 text-xs text-slate-400">
+            <span key={`gap-${i}`} className="px-1 text-[13px] text-slate-400">
               …
             </span>
           ) : (
@@ -78,8 +78,8 @@ export function Pagination({
               className={cn(
                 baseBtn,
                 p === page
-                  ? "border-brand-600 bg-brand-600 text-white"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  ? "border-primary bg-primary text-white"
+                  : "border-border-subtle bg-surface text-secondary hover:bg-canvas"
               )}
             >
               {p}
@@ -89,13 +89,13 @@ export function Pagination({
         {page < totalPages ? (
           <Link
             href={href(page + 1)}
-            className={cn(baseBtn, "border-slate-200 bg-white text-slate-600 hover:bg-slate-50")}
+            className={cn(baseBtn, "border-border-subtle bg-surface text-secondary hover:bg-canvas")}
             aria-label="Next page"
           >
             <ChevronRight className="h-3.5 w-3.5" />
           </Link>
         ) : (
-          <span className={cn(baseBtn, "pointer-events-none border-slate-100 bg-slate-50 text-slate-300")}>
+          <span className={cn(baseBtn, "pointer-events-none border-border-subtle bg-canvas text-slate-300")}>
             <ChevronRight className="h-3.5 w-3.5" />
           </span>
         )}

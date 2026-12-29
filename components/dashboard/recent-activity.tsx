@@ -1,36 +1,13 @@
-import type { LucideIcon } from "lucide-react";
-import {
-  FileText,
-  MessageSquare,
-  Paperclip,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Star,
-  Trash2,
-  UserPlus,
-  Users,
-} from "lucide-react";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
+import { Avatar } from "@/components/ui/avatar";
 import { relativeTime } from "@/lib/utils";
 import type { ActivityItem } from "@/lib/dashboard";
 
 /**
  * Recent workspace activity feed. Each entry reads "Actor <verb phrase>
- * <entity label>" with an icon chosen by action group.
+ * <entity label>" with the actor's avatar. There is no dedicated activity
+ * route, so the header action is a static label rather than a link.
  */
-
-const ACTION_ICONS: Array<{ match: (action: string) => boolean; icon: LucideIcon }> = [
-  { match: (a) => a.startsWith("member."), icon: Users },
-  { match: (a) => a.startsWith("file."), icon: Paperclip },
-  { match: (a) => a.includes("feedback"), icon: Star },
-  { match: (a) => a.includes("created"), icon: Plus },
-  { match: (a) => a.includes("updated"), icon: Pencil },
-  { match: (a) => a.includes("status"), icon: RefreshCw },
-  { match: (a) => a.includes("assigned"), icon: UserPlus },
-  { match: (a) => a.includes("commented"), icon: MessageSquare },
-  { match: (a) => a.includes("deleted"), icon: Trash2 },
-];
 
 const ACTION_PHRASES: Record<string, string> = {
   "workspace.created": "created workspace",
@@ -54,10 +31,6 @@ const ACTION_PHRASES: Record<string, string> = {
   "feedback.submitted": "submitted feedback on",
 };
 
-function activityIcon(action: string): LucideIcon {
-  return ACTION_ICONS.find((entry) => entry.match(action))?.icon ?? FileText;
-}
-
 /** Human phrase for an action; unknown future actions fall back to verb + entity type. */
 function activityPhrase(action: string, entityType: string): string {
   const known = ACTION_PHRASES[action];
@@ -72,6 +45,7 @@ export function RecentActivity({ items }: { items: ActivityItem[] }) {
       <CardHeader
         title="Recent activity"
         subtitle="Latest changes in this workspace"
+        actions={<span className="text-[13px] font-medium text-primary">All activity</span>}
       />
       <CardBody className="max-h-96 overflow-y-auto">
         {items.length === 0 ? (
@@ -80,45 +54,35 @@ export function RecentActivity({ items }: { items: ActivityItem[] }) {
           </p>
         ) : (
           <ul className="space-y-4">
-            {items.map((entry) => {
-              const Icon = activityIcon(entry.action);
-              return (
-                <li key={entry.id} className="flex items-start gap-3">
-                  <span
-                    className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500"
-                    style={
-                      entry.actorColor
-                        ? {
-                            backgroundColor: `${entry.actorColor}1a`,
-                            color: entry.actorColor,
-                          }
-                        : undefined
-                    }
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm leading-snug text-slate-600">
-                      <span className="font-medium text-slate-900">
-                        {entry.actorName ?? "Someone"}
-                      </span>{" "}
-                      {activityPhrase(entry.action, entry.entityType)}
-                      {entry.entityLabel && (
-                        <>
-                          {" "}
-                          <span className="font-medium text-slate-800">
-                            {entry.entityLabel}
-                          </span>
-                        </>
-                      )}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-400">
-                      {relativeTime(entry.createdAt)}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
+            {items.map((entry) => (
+              <li key={entry.id} className="flex items-start gap-2.5">
+                <Avatar
+                  name={entry.actorName ?? "Someone"}
+                  color={entry.actorColor ?? undefined}
+                  size="xs"
+                  className="mt-0.5"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] leading-5 text-secondary">
+                    <span className="font-medium text-slate-900">
+                      {entry.actorName ?? "Someone"}
+                    </span>{" "}
+                    {activityPhrase(entry.action, entry.entityType)}
+                    {entry.entityLabel && (
+                      <>
+                        {" "}
+                        <span className="font-medium text-slate-800">
+                          {entry.entityLabel}
+                        </span>
+                      </>
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-[12px] tabular-nums text-slate-400">
+                    {relativeTime(entry.createdAt)}
+                  </p>
+                </div>
+              </li>
+            ))}
           </ul>
         )}
       </CardBody>

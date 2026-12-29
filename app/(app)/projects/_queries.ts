@@ -35,15 +35,24 @@ export interface MemberAvatar {
 /**
  * Projects of a workspace with per-project aggregates.
  * Archived projects are excluded unless `status === "ARCHIVED"` is requested.
+ * `q` filters by project name or description (case-insensitive substring).
  */
 export function listProjectsWithStats(
   workspaceId: string,
-  status?: ProjectStatus
+  status?: ProjectStatus,
+  q?: string
 ): ProjectListRow[] {
-  const where =
+  const clauses: string[] = [
     status === undefined
       ? "p.workspace_id = ? AND p.status != 'ARCHIVED'"
-      : "p.workspace_id = ? AND p.status = ?";
+      : "p.workspace_id = ? AND p.status = ?",
+  ];
+  const params: unknown[] = status === undefined ? [workspaceId] : [workspaceId, status];
+  if (q && q.trim()) {
+    const like = `%${q.trim().replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+    clauses.push("(p.name LIKE ? ESCAPE '\\' OR p.description LIKE ? ESCAPE '\\')");
+    params.push(like, like);
+  }
   return getDb()
     .prepare(
       `SELECT
@@ -54,10 +63,10 @@ export function listProjectsWithStats(
          (SELECT COUNT(*) FROM project_members pm WHERE pm.project_id = p.id) AS member_count
        FROM projects p
        JOIN users u ON u.id = p.owner_id
-       WHERE ${where}
+       WHERE ${clauses.join(" AND ")}
        ORDER BY p.created_at DESC, p.id DESC`
     )
-    .all(...(status === undefined ? [workspaceId] : [workspaceId, status])) as ProjectListRow[];
+    .all(...params) as ProjectListRow[];
 }
 
 export function projectStatusCounts(

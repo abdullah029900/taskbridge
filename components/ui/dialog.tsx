@@ -51,14 +51,14 @@ export function Dialog({
     >
       <div
         className={cn(
-          "tb-surface-enter w-full rounded-xl border border-slate-200 bg-white shadow-[var(--shadow-pop)]",
+          "tb-surface-enter w-full rounded-xl border border-border-subtle bg-surface shadow-[var(--shadow-pop)]",
           widths[width]
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-border-subtle px-5 py-4">
           <div>
             <h2 className="text-[17px] font-semibold tracking-[-0.005em] text-slate-900">{title}</h2>
-            {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
+            {description && <p className="mt-1 text-sm text-secondary">{description}</p>}
           </div>
           <Button variant="ghost" size="icon" aria-label="Close dialog" onClick={onClose}>
             <X className="h-4 w-4" />
@@ -66,7 +66,7 @@ export function Dialog({
         </div>
         <div className="max-h-[70vh] overflow-y-auto px-5 py-4">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-5 py-3.5">
+          <div className="flex items-center justify-end gap-2 border-t border-border-subtle px-5 py-3.5">
             {footer}
           </div>
         )}

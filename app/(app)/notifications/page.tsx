@@ -4,7 +4,10 @@ import { requireUser } from "@/server/session";
 import { getDb } from "@/server/db";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
-import { NotificationsList } from "@/app/(app)/notifications/notifications-list";
+import {
+  MarkAllButton,
+  NotificationsList,
+} from "@/app/(app)/notifications/notifications-list";
 import type { AppNotification } from "@/types";
 
 export const metadata: Metadata = { title: "Notifications" };
@@ -26,6 +29,7 @@ export default async function NotificationsPage() {
       <PageHeader
         title="Notifications"
         subtitle="Assignments, status changes, comments, deadlines and invitations across your workspaces."
+        actions={rows.length > 0 ? <MarkAllButton /> : null}
       />
 
       {rows.length === 0 ? (

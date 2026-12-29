@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, UserCheck, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import {
   TASK_PRIORITIES,
@@ -11,6 +12,7 @@ import {
   TASK_STATUSES,
   TASK_STATUS_LABEL,
 } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 import type { MemberOption, ProjectOption } from "@/components/tasks/types";
 
 export interface TaskFilterState {
@@ -68,10 +70,10 @@ export function TaskFilters({
       current.mine
     );
 
-  const selectClass = "h-9.5 w-auto text-xs";
+  const selectClass = "h-9 w-auto text-[13px]";
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-[var(--shadow-card)]">
+    <Card className="flex flex-wrap items-center gap-2 p-3">
       <form
         className="relative"
         role="search"
@@ -87,9 +89,9 @@ export function TaskFilters({
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search tasks…"
-          aria-label="Search tasks by title or description"
-          className="h-9.5 w-52 pl-8 text-xs"
+          placeholder="Filter by title or ID..."
+          aria-label="Filter tasks by title or ID"
+          className="h-9 w-64 pl-8.5 text-[13px]"
         />
       </form>
 
@@ -123,20 +125,6 @@ export function TaskFilters({
       </Select>
 
       <Select
-        aria-label="Filter by status"
-        className={selectClass}
-        value={current.status}
-        onChange={(e) => apply({ status: e.target.value || null })}
-      >
-        <option value="">Any status</option>
-        {TASK_STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {TASK_STATUS_LABEL[s]}
-          </option>
-        ))}
-      </Select>
-
-      <Select
         aria-label="Filter by priority"
         className={selectClass}
         value={current.priority}
@@ -150,17 +138,19 @@ export function TaskFilters({
         ))}
       </Select>
 
-      <Button
-        variant={current.mine ? "subtle" : "secondary"}
-        size="sm"
-        aria-pressed={current.mine}
-        onClick={() =>
-          apply(current.mine ? { mine: null } : { mine: "1", assignee: null })
-        }
+      <Select
+        aria-label="Filter by status"
+        className={selectClass}
+        value={current.status}
+        onChange={(e) => apply({ status: e.target.value || null })}
       >
-        <UserCheck className="h-3.5 w-3.5" />
-        My tasks
-      </Button>
+        <option value="">Any status</option>
+        {TASK_STATUSES.map((s) => (
+          <option key={s} value={s}>
+            {TASK_STATUS_LABEL[s]}
+          </option>
+        ))}
+      </Select>
 
       {hasFilters && (
         <Button
@@ -175,6 +165,31 @@ export function TaskFilters({
           Clear
         </Button>
       )}
-    </div>
+
+      <button
+        type="button"
+        aria-pressed={current.mine}
+        onClick={() =>
+          apply(current.mine ? { mine: null } : { mine: "1", assignee: null })
+        }
+        className="ml-auto inline-flex items-center gap-2 text-[13px] font-medium text-secondary transition-colors hover:text-slate-900"
+      >
+        <span
+          aria-hidden
+          className={cn(
+            "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150",
+            current.mine ? "bg-primary" : "bg-surface-container-high"
+          )}
+        >
+          <span
+            className={cn(
+              "inline-block h-4 w-4 rounded-full bg-surface shadow-sm transition-transform duration-150",
+              current.mine ? "translate-x-4.5" : "translate-x-0.5"
+            )}
+          />
+        </span>
+        My tasks
+      </button>
+    </Card>
   );
 }

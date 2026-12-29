@@ -14,7 +14,7 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { workspaceCreateSchema } from "@/server/validators";
 import { zodFieldErrors } from "@/components/layout/form-utils";
 
-/** Prominent, copyable invite-code card. */
+/** Prominent, copyable invite-code display. */
 export function InviteCodeCard({ inviteCode }: { inviteCode: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -30,19 +30,23 @@ export function InviteCodeCard({ inviteCode }: { inviteCode: string }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0">
-        <p className="font-mono text-lg font-semibold tracking-[0.2em] text-slate-900">
+    <div>
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-border-subtle bg-canvas px-3 py-2.5">
+        <p className="font-mono text-lg font-semibold tracking-[0.08em] text-slate-900">
           {inviteCode}
         </p>
-        <p className="mt-0.5 text-xs text-slate-400">
-          Teammates can join this workspace with this code from the Workspaces page.
-        </p>
+        <Button variant="secondary" size="sm" onClick={copy}>
+          {copied ? (
+            <Check className="h-3.5 w-3.5" aria-hidden />
+          ) : (
+            <Copy className="h-3.5 w-3.5" aria-hidden />
+          )}
+          {copied ? "Copied" : "Copy code"}
+        </Button>
       </div>
-      <Button variant="secondary" onClick={copy}>
-        {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
-        {copied ? "Copied" : "Copy code"}
-      </Button>
+      <p className="mt-2 text-[13px] text-secondary">
+        Teammates can join this workspace with this code from the Workspaces page.
+      </p>
     </div>
   );
 }
@@ -121,16 +125,21 @@ export function DeleteWorkspaceCard({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="max-w-md text-sm text-slate-500">
-        Deleting <span className="font-medium text-slate-700">{workspaceName}</span> permanently
-        removes its members, projects, tasks, comments, attachments and activity history. This
-        cannot be undone.
-      </p>
-      <Button variant="danger" onClick={() => setOpen(true)}>
-        <Trash2 className="h-4 w-4" aria-hidden />
-        Delete workspace
-      </Button>
+    <>
+      <div className="h-full rounded-xl border border-error-container bg-error-container/30 p-5">
+        <h3 className="text-[15px] font-semibold text-error">Delete workspace</h3>
+        <p className="mt-1 text-[13px] leading-[18px] text-on-error-container/80">
+          Deleting <span className="font-medium">{workspaceName}</span> permanently removes its
+          members, projects, tasks, comments, attachments and activity history. This cannot be
+          undone.
+        </p>
+        <div className="mt-4">
+          <Button variant="danger" size="sm" onClick={() => setOpen(true)}>
+            <Trash2 className="h-3.5 w-3.5" aria-hidden />
+            Delete workspace
+          </Button>
+        </div>
+      </div>
       <ConfirmDialog
         open={open}
         onClose={() => setOpen(false)}
@@ -141,6 +150,6 @@ export function DeleteWorkspaceCard({
         action={() => deleteWorkspaceAction(workspaceId)}
         onDone={() => router.push("/workspaces")}
       />
-    </div>
+    </>
   );
 }

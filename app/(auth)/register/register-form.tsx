@@ -49,7 +49,7 @@ export function RegisterForm() {
   if (verifyUrl) {
     return (
       <div className="space-y-4">
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800">
+        <div className="rounded-lg bg-success-container p-3.5 text-sm text-on-success-container">
           Your account is ready and you are signed in. A verification link was issued for{" "}
           <span className="font-medium">{email}</span>.
         </div>
@@ -103,9 +103,9 @@ export function RegisterForm() {
       <Button type="submit" className="w-full justify-center" disabled={pending}>
         {pending ? "Creating your account…" : "Create account"}
       </Button>
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-secondary">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-brand-600 hover:text-brand-700">
+        <Link href="/login" className="text-[13px] font-medium text-primary hover:underline">
           Sign in
         </Link>
       </p>

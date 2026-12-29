@@ -9,9 +9,10 @@ import type { WorkspaceRole } from "@/types";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Card } from "@/components/ui/card";
-import { RoleBadge } from "@/components/layout/role-badge";
+import { Avatar } from "@/components/ui/avatar";
 import {
   AcceptInvitationCard,
+  RoleToneBadge,
   WorkspaceListActions,
   type PendingInvite,
 } from "@/app/(app)/workspaces/workspace-dialogs";
@@ -109,29 +110,27 @@ export default async function WorkspacesPage({
           action={<WorkspaceListActions />}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {rows.map((row) => (
             <Link key={row.id} href={`/workspaces/${row.id}`} className="group block">
-              <Card className="h-full p-5 transition-shadow group-hover:shadow-md">
+              <Card className="h-full p-5 transition-shadow duration-150 group-hover:shadow-md">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50">
-                    <Building2 className="h-5 w-5 text-brand-600" aria-hidden />
-                  </div>
-                  <RoleBadge role={row.role} />
+                  <Avatar name={row.name} size="md" />
+                  <RoleToneBadge role={row.role} />
                 </div>
-                <h2 className="mt-3.5 text-sm font-semibold text-slate-900 group-hover:text-brand-700">
+                <h2 className="mt-3.5 text-[15px] font-semibold text-slate-900 group-hover:text-brand-700">
                   {row.name}
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-400">/{row.slug}</p>
-                <p className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm text-slate-500">
+                <p className="mt-0.5 text-[13px] text-slate-400">/{row.slug}</p>
+                <p className="mt-2 line-clamp-2 min-h-[2.5rem] text-[13px] leading-[18px] text-secondary">
                   {row.description || "No description yet."}
                 </p>
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-400">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Users className="h-3.5 w-3.5" aria-hidden />
+                <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3 text-[13px] text-secondary">
+                  <span className="inline-flex items-center gap-1.5 tabular-nums">
+                    <Users className="h-3.5 w-3.5 text-slate-400" aria-hidden />
                     {row.member_count} {row.member_count === 1 ? "member" : "members"}
                   </span>
-                  <span>Created {fmtDate(row.created_at)}</span>
+                  <span className="text-slate-400">Created {fmtDate(row.created_at)}</span>
                 </div>
               </Card>
             </Link>
