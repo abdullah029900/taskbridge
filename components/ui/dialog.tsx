@@ -41,7 +41,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -51,13 +51,13 @@ export function Dialog({
     >
       <div
         className={cn(
-          "w-full rounded-xl border border-slate-200 bg-white shadow-[var(--shadow-pop)]",
+          "tb-surface-enter w-full rounded-xl border border-slate-200 bg-white shadow-[var(--shadow-pop)]",
           widths[width]
         )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+            <h2 className="text-[17px] font-semibold tracking-[-0.005em] text-slate-900">{title}</h2>
             {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
           </div>
           <Button variant="ghost" size="icon" aria-label="Close dialog" onClick={onClose}>

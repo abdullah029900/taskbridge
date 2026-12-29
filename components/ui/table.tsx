@@ -22,7 +22,7 @@ export function TH({ className, children }: { className?: string; children?: Rea
   return (
     <th
       className={cn(
-        "px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500",
+        "px-4 py-2.5 text-[13px] font-medium text-slate-500",
         className
       )}
     >

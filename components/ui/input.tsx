@@ -7,13 +7,13 @@ import type {
 } from "react";
 
 const baseField =
-  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 " +
+  "w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 " +
   "placeholder:text-slate-400 shadow-sm transition-colors " +
-  "focus:border-brand-400 focus:ring-2 focus:ring-brand-100 focus:outline-none " +
+  "focus:border-brand-400 focus:ring-2 focus:ring-primary-container focus:outline-none " +
   "disabled:bg-slate-50 disabled:text-slate-400";
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(baseField, "h-9.5", className)} {...props} />;
+  return <input className={cn(baseField, "h-10", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -22,7 +22,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 
 export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn(baseField, "h-9.5 pr-8 appearance-none", className)} {...props}>
+    <select className={cn(baseField, "h-10 pr-8 appearance-none", className)} {...props}>
       {children}
     </select>
   );
@@ -31,7 +31,7 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
 export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn("mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-500", className)}
+      className={cn("mb-1.5 block text-[13px] font-medium text-slate-600", className)}
       {...props}
     />
   );

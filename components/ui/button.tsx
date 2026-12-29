@@ -5,17 +5,17 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "subt
 export type ButtonSize = "sm" | "md" | "icon";
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700 shadow-sm",
+  primary: "bg-primary text-white hover:bg-brand-700 shadow-sm",
   secondary:
     "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 shadow-sm",
   ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
-  danger: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
-  subtle: "bg-brand-50 text-brand-700 hover:bg-brand-100",
+  danger: "bg-error text-white hover:bg-red-700 shadow-sm",
+  subtle: "bg-primary-container text-on-primary-container hover:bg-brand-100",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs gap-1.5",
-  md: "h-9.5 px-4 text-sm gap-2",
+  sm: "h-9 px-3 text-[13px] gap-1.5",
+  md: "h-10 px-4 text-sm gap-2",
   icon: "h-9 w-9 justify-center",
 };
 

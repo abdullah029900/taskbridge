@@ -11,28 +11,28 @@ export function StatCard({
 }: {
   label: string;
   value: React.ReactNode;
-  hint?: string;
+  hint?: React.ReactNode;
   icon: LucideIcon;
   tone?: "default" | "brand" | "warning" | "danger" | "success";
   href?: string;
 }) {
   const tones = {
-    default: "bg-slate-100 text-slate-600",
-    brand: "bg-brand-50 text-brand-600",
-    warning: "bg-amber-50 text-amber-600",
-    danger: "bg-red-50 text-red-600",
-    success: "bg-emerald-50 text-emerald-600",
+    default: "bg-secondary-container text-secondary",
+    brand: "bg-primary-container text-primary",
+    warning: "bg-warning-container text-warning",
+    danger: "bg-error-container text-error",
+    success: "bg-success-container text-success",
   };
   const body = (
     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-md">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-        <span className={cn("flex h-8 w-8 items-center justify-center rounded-lg", tones[tone])}>
-          <Icon className="h-4 w-4" />
+        <p className="text-[13px] font-medium text-slate-600">{label}</p>
+        <span className={cn("flex h-9 w-9 items-center justify-center rounded-lg", tones[tone])}>
+          <Icon className="h-4.5 w-4.5" />
         </span>
       </div>
-      <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+      <p className="mt-2 text-[30px] font-bold leading-9 tracking-[-0.01em] text-slate-900 tabular-nums">{value}</p>
+      {hint && <p className="mt-1.5 text-[13px] text-slate-400">{hint}</p>}
     </div>
   );
   return href ? (
@@ -54,12 +54,12 @@ export function ProgressBar({
   tone?: "brand" | "success" | "warning";
 }) {
   const tones = {
-    brand: "bg-brand-500",
-    success: "bg-emerald-500",
-    warning: "bg-amber-500",
+    brand: "bg-primary",
+    success: "bg-success",
+    warning: "bg-warning",
   };
   return (
-    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-slate-100", className)}>
+    <div className={cn("h-2 w-full overflow-hidden rounded-full bg-slate-100", className)}>
       <div
         className={cn("h-full rounded-full transition-all", tones[tone])}
         style={{ width: `${Math.max(0, Math.min(100, value))}%` }}

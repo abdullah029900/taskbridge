@@ -9,6 +9,10 @@ export interface TabItem<T extends string> {
   count?: number;
 }
 
+/**
+ * Segmented control (design: gray track, active white segment with hairline
+ * border) — used for Board/Table and Grid/Table view toggles.
+ */
 export function Tabs<T extends string>({
   items,
   value,
@@ -23,7 +27,7 @@ export function Tabs<T extends string>({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm",
+        "inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1",
         className
       )}
       role="tablist"
@@ -36,10 +40,10 @@ export function Tabs<T extends string>({
           type="button"
           onClick={() => onChange(item.value)}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+            "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors duration-150",
             value === item.value
-              ? "bg-brand-600 text-white shadow-sm"
-              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              ? "border border-slate-200 bg-white text-slate-900 shadow-sm"
+              : "text-slate-500 hover:text-slate-900"
           )}
         >
           {item.icon}
@@ -47,8 +51,8 @@ export function Tabs<T extends string>({
           {typeof item.count === "number" && (
             <span
               className={cn(
-                "rounded px-1.5 py-0.5 text-[10px] font-semibold",
-                value === item.value ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"
+                "rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
+                value === item.value ? "bg-slate-100 text-slate-600" : "bg-slate-100 text-slate-500"
               )}
             >
               {item.count}
@@ -56,6 +60,60 @@ export function Tabs<T extends string>({
           )}
         </button>
       ))}
+    </div>
+  );
+}
+
+/**
+ * Underline tabs (design: active indigo label with 2px indigo underline,
+ * count badges) — used for page-level sections (project detail, settings).
+ */
+export function UnderlineTabs<T extends string>({
+  items,
+  value,
+  onChange,
+  className,
+}: {
+  items: TabItem<T>[];
+  value: T;
+  onChange: (v: T) => void;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn("flex items-center gap-6 border-b border-slate-200", className)}
+      role="tablist"
+    >
+      {items.map((item) => {
+        const active = value === item.value;
+        return (
+          <button
+            key={item.value}
+            role="tab"
+            aria-selected={active}
+            type="button"
+            onClick={() => onChange(item.value)}
+            className={cn(
+              "relative -mb-px inline-flex items-center gap-1.5 pb-2.5 text-sm font-medium transition-colors duration-150",
+              active ? "text-primary" : "text-slate-500 hover:text-slate-900"
+            )}
+          >
+            {item.icon}
+            {item.label}
+            {typeof item.count === "number" && (
+              <span className="text-[13px] font-medium tabular-nums text-slate-400">
+                ({item.count})
+              </span>
+            )}
+            {active && (
+              <span
+                aria-hidden
+                className="absolute inset-x-0 bottom-[-1px] h-0.5 rounded-full bg-primary"
+              />
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 }
